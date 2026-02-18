@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>New Received Goods Inspection</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">New Received Goods Inspection</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/food-safety/received-goods}" class="btn btn-link text-decoration-none p-0">
+                <i class="bi bi-arrow-left me-1"></i>Back to Received Goods
+            </a>
+        </div>
+
+        <form th:action="@{/food-safety/received-goods}" th:object="${inspection}" method="post">
+            <div class="card mb-4">
+                <div class="card-header">Inspection Details</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="supplierName" class="form-label">Supplier Name <span class="text-danger">*</span></label>
+                            <input type="text" id="supplierName" class="form-control" th:field="*{supplierName}" required placeholder="Supplier name"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="driverName" class="form-label">Driver Name</label>
+                            <input type="text" id="driverName" class="form-control" th:field="*{driverName}" placeholder="Driver name"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="deliveryDate" class="form-label">Delivery Date</label>
+                            <input type="date" id="deliveryDate" class="form-control" th:field="*{deliveryDate}"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="productDescription" class="form-label">Product Description <span class="text-danger">*</span></label>
+                            <input type="text" id="productDescription" class="form-control" th:field="*{productDescription}" required placeholder="Product description"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="temperature" class="form-label">Temperature (°C)</label>
+                            <input type="number" id="temperature" class="form-control" th:field="*{temperature}" step="0.1" placeholder="e.g. 4"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-check mt-4">
+                                <input type="checkbox" id="temperatureAcceptable" class="form-check-input" th:field="*{temperatureAcceptable}"/>
+                                <label for="temperatureAcceptable" class="form-check-label">Temperature Acceptable</label>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-check">
+                                <input type="checkbox" id="packagingIntact" class="form-check-input" th:field="*{packagingIntact}"/>
+                                <label for="packagingIntact" class="form-check-label">Packaging Intact</label>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-check">
+                                <input type="checkbox" id="labelsCorrect" class="form-check-input" th:field="*{labelsCorrect}"/>
+                                <label for="labelsCorrect" class="form-check-label">Labels Correct</label>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-check">
+                                <input type="checkbox" id="useByDateOk" class="form-check-input" th:field="*{useByDateOk}"/>
+                                <label for="useByDateOk" class="form-check-label">Use By Date OK</label>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="overallCondition" class="form-label">Overall Condition</label>
+                            <select id="overallCondition" class="form-select" th:field="*{overallCondition}">
+                                <option value="Excellent">Excellent</option>
+                                <option value="Good">Good</option>
+                                <option value="Fair">Fair</option>
+                                <option value="Poor">Poor</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input type="checkbox" id="accepted" class="form-check-input" th:field="*{accepted}"/>
+                                <label for="accepted" class="form-check-label">Accepted</label>
+                            </div>
+                        </div>
+                        <div class="col-12" id="rejectionReasonWrapper">
+                            <label for="rejectionReason" class="form-label">Rejection Reason</label>
+                            <textarea id="rejectionReason" class="form-control" th:field="*{rejectionReason}" rows="2" placeholder="Reason for rejection (complete if not accepted)..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label for="notes" class="form-label">Notes</label>
+                            <textarea id="notes" class="form-control" th:field="*{notes}" rows="3" placeholder="Additional notes..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-2"></i>Save
+                </button>
+                <a th:href="@{/food-safety/received-goods}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+
+        <th:block layout:fragment="scripts">
+            <script th:inline="javascript">
+                document.addEventListener('DOMContentLoaded', function() {
+                    var acceptedCheckbox = document.getElementById('accepted');
+                    var rejectionReasonWrapper = document.getElementById('rejectionReasonWrapper');
+                    if (acceptedCheckbox && rejectionReasonWrapper) {
+                        function toggleRejectionReason() {
+                            rejectionReasonWrapper.style.display = acceptedCheckbox.checked ? 'none' : 'block';
+                        }
+                        toggleRejectionReason();
+                        acceptedCheckbox.addEventListener('change', toggleRejectionReason);
+                    }
+                });
+            </script>
+        </th:block>
+    </main>
+</body>
+</html>

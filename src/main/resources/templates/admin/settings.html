@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Organization Settings</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">Settings</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/admin/sites}" class="btn btn-link text-decoration-none p-0">
+                <i class="bi bi-arrow-left me-1"></i>Back to Admin
+            </a>
+        </div>
+
+        <form th:action="@{/admin/settings}" method="post" th:object="${organization}">
+            <div class="card">
+                <div class="card-header">Organization Settings</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="name" class="form-label">Organization Name <span class="text-danger">*</span></label>
+                            <input type="text" id="name" class="form-control" th:field="*{name}" required placeholder="Organization name"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="industry" class="form-label">Industry</label>
+                            <input type="text" id="industry" class="form-control" th:field="*{industry}" placeholder="e.g. Food Service, Retail"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" id="email" class="form-control" th:field="*{email}" placeholder="contact@organization.com"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="phone" class="form-label">Phone</label>
+                            <input type="tel" id="phone" class="form-control" th:field="*{phone}" placeholder="Phone number"/>
+                        </div>
+                        <div class="col-12">
+                            <label for="address" class="form-label">Address</label>
+                            <textarea id="address" class="form-control" th:field="*{address}" rows="3" placeholder="Organization address"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-lg me-2"></i>Save
+                    </button>
+                </div>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

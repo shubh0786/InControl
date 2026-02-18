@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>New Proving Record</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">New Proving Record</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/food-safety/proving}" class="btn btn-link text-decoration-none p-0">
+                <i class="bi bi-arrow-left me-1"></i>Back to Proving Records
+            </a>
+        </div>
+
+        <form th:action="@{/food-safety/proving}" th:object="${provingRecord}" method="post">
+            <div class="card mb-4">
+                <div class="card-header">Proving Record Details</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="menuItem" class="form-label">Menu Item <span class="text-danger">*</span></label>
+                            <input type="text" id="menuItem" class="form-control" th:field="*{menuItem}" required placeholder="e.g. Chicken Breast"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="category" class="form-label">Category</label>
+                            <select id="category" class="form-select" th:field="*{category}">
+                                <option value="Chicken">Chicken</option>
+                                <option value="Reheating">Reheating</option>
+                                <option value="Cooling Hot Food">Cooling Hot Food</option>
+                                <option value="Sous Vide">Sous Vide</option>
+                                <option value="Sushi Rice pH">Sushi Rice pH</option>
+                                <option value="Acidified Food">Acidified Food</option>
+                                <option value="Hot Smoking">Hot Smoking</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label for="cookingMethod" class="form-label">Cooking Method</label>
+                            <textarea id="cookingMethod" class="form-control" th:field="*{cookingMethod}" rows="3" placeholder="Detailed method description..."></textarea>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="temperatureRecorded" class="form-label">Temperature Recorded (°C) <span class="text-danger">*</span></label>
+                            <input type="number" id="temperatureRecorded" class="form-control" th:field="*{temperatureRecorded}" step="0.1" required placeholder="75"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="targetTemperature" class="form-label">Target Temperature (°C)</label>
+                            <input type="number" id="targetTemperature" class="form-control" th:field="*{targetTemperature}" step="0.1" placeholder="75"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="holdTimeSeconds" class="form-label">Hold Time (seconds)</label>
+                            <input type="number" id="holdTimeSeconds" class="form-control" th:field="*{holdTimeSeconds}" placeholder="e.g. 120"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="provingNumber" class="form-label">Proving Number</label>
+                            <select id="provingNumber" class="form-select" th:field="*{provingNumber}">
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-check">
+                                <input type="checkbox" id="weeklyCheck" class="form-check-input" th:field="*{weeklyCheck}"/>
+                                <label for="weeklyCheck" class="form-check-label">Is Weekly Check</label>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-check">
+                                <input type="checkbox" id="passed" class="form-check-input" th:field="*{passed}"/>
+                                <label for="passed" class="form-check-label">Passed</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label for="notes" class="form-label">Notes</label>
+                            <textarea id="notes" class="form-control" th:field="*{notes}" rows="3" placeholder="Additional notes..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-2"></i>Save
+                </button>
+                <a th:href="@{/food-safety/proving}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

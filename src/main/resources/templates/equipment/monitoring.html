@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Temperature Monitoring</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">Temperature Monitoring</th:block>
+    <main layout:fragment="content">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+            <h2 class="mb-0">Temperature Monitoring</h2>
+            <a th:href="@{/equipment}" class="btn btn-outline-primary">
+                <i class="bi bi-list me-2"></i>Equipment List
+            </a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-6 col-lg-4 col-xl-3" th:each="equipment : ${monitoredEquipment}">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h6 class="card-title text-truncate" th:text="${equipment.name}">Equipment Name</h6>
+                        <p class="card-text small text-muted mb-2">
+                            <span class="badge bg-secondary" th:text="${equipment.type}">Type</span>
+                            <span th:text="${equipment.location}">Location</span>
+                        </p>
+                        <div class="d-flex align-items-baseline justify-content-between mb-2">
+                            <span class="display-6 fw-bold"
+                                  th:classappend="${equipment.inRange} ? 'text-success' : 'text-danger'"
+                                  th:text="${equipment.lastTemperature != null} ? (equipment.lastTemperature + '°C') : '--'">--°C</span>
+                            <span class="badge" th:classappend="${equipment.inRange} ? 'bg-success' : 'bg-danger'"
+                                  th:text="${equipment.inRange} ? 'OK' : 'Alert'">OK</span>
+                        </div>
+                        <p class="small mb-1" th:if="${equipment.minTemp != null and equipment.maxTemp != null}">
+                            Range: <span th:text="${equipment.minTemp + '°C - ' + equipment.maxTemp + '°C'}">0-5°C</span>
+                        </p>
+                        <p class="small text-muted mb-0" th:text="${equipment.lastReadingTime != null} ? equipment.lastReadingTime : 'No readings'">--</p>
+                        <a th:href="@{/equipment/{id}(id=${equipment.id})}" class="stretched-link"></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12" th:if="${#lists.isEmpty(monitoredEquipment)}">
+                <div class="card">
+                    <div class="card-body text-center text-muted py-5">
+                        <i class="bi bi-thermometer-half display-4 d-block mb-2"></i>
+                        No monitored equipment. <a th:href="@{/equipment}">Add equipment</a> and enable monitoring.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" th:if="${alerts != null and !alerts.isEmpty()}">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-exclamation-triangle me-2"></i>Recent Out-of-Range Alerts
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="alert : ${alerts}">
+                        <div>
+                            <strong th:text="${alert.equipmentName}">Equipment</strong>
+                            <span class="text-danger ms-2" th:text="${alert.temperature + '°C'}">--°C</span>
+                            <small class="text-muted d-block" th:text="${alert.expectedRange}">Expected: 0-5°C</small>
+                        </div>
+                        <small class="text-muted" th:text="${alert.recordedAt}">Date/Time</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

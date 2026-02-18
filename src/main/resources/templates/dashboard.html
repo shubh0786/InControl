@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">Dashboard</th:block>
+    <main layout:fragment="content">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1" th:text="'Welcome back' + (${user != null ? ', ' + user.firstName : ''}) + '!'">Welcome back!</h2>
+                <p class="text-muted mb-0">Here's what's happening at <span class="fw-semibold" th:text="${site != null ? site.name : 'your site'}">your site</span> today.</p>
+            </div>
+            <div class="d-flex gap-2 mt-2 mt-md-0">
+                <a th:href="@{/tasks/new}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus-lg"></i> <span class="d-none d-sm-inline">New Task</span>
+                </a>
+                <a th:href="@{/forms}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-file-text"></i> <span class="d-none d-sm-inline">Fill Form</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3">
+                <div class="card card-status-border status-completed h-100 animate-in">
+                    <div class="card-body position-relative overflow-hidden">
+                        <div class="position-absolute top-0 end-0 p-3 opacity-10" style="font-size:3rem;line-height:1;">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <p class="text-muted small mb-1 text-uppercase fw-semibold" style="letter-spacing:.05em;">Completed</p>
+                        <div class="d-flex align-items-baseline gap-1">
+                            <span class="fs-2 fw-bold" th:text="${stats != null ? stats.completedToday : 0}">0</span>
+                            <span class="text-muted small">/ <span th:text="${stats != null ? stats.totalTasks : 0}">0</span></span>
+                        </div>
+                        <p class="text-muted small mb-0 mt-1">tasks today</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="card card-status-border status-pending h-100 animate-in">
+                    <div class="card-body position-relative overflow-hidden">
+                        <div class="position-absolute top-0 end-0 p-3 opacity-10" style="font-size:3rem;line-height:1;">
+                            <i class="bi bi-clock"></i>
+                        </div>
+                        <p class="text-muted small mb-1 text-uppercase fw-semibold" style="letter-spacing:.05em;">Pending</p>
+                        <span class="fs-2 fw-bold" th:text="${stats != null ? stats.pendingTasks : 0}">0</span>
+                        <p class="text-muted small mb-0 mt-1">tasks remaining</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="card card-status-border status-overdue h-100 animate-in">
+                    <div class="card-body position-relative overflow-hidden">
+                        <div class="position-absolute top-0 end-0 p-3 opacity-10" style="font-size:3rem;line-height:1;">
+                            <i class="bi bi-exclamation-triangle"></i>
+                        </div>
+                        <p class="text-muted small mb-1 text-uppercase fw-semibold" style="letter-spacing:.05em;">Actions</p>
+                        <span class="fs-2 fw-bold" th:text="${stats != null ? stats.openActions : 0}">0</span>
+                        <p class="text-muted small mb-0 mt-1">corrective actions open</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-xl-3">
+                <div class="card h-100 animate-in" th:classappend="'card-status-border ' + (${complianceScore != null and complianceScore >= 80} ? 'status-completed' : (${complianceScore != null and complianceScore >= 60} ? 'status-pending' : 'status-overdue'))">
+                    <div class="card-body position-relative overflow-hidden">
+                        <div class="position-absolute top-0 end-0 p-3 opacity-10" style="font-size:3rem;line-height:1;">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <p class="text-muted small mb-1 text-uppercase fw-semibold" style="letter-spacing:.05em;">Compliance</p>
+                        <span class="fs-2 fw-bold" th:text="${complianceScore != null ? complianceScore + '%' : '0%'}">0%</span>
+                        <p class="text-muted small mb-0 mt-1">7-day score</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart + Quick Actions -->
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-lg-8">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-bar-chart-line me-2"></i>Weekly Task Completion</span>
+                        <span class="badge bg-light text-dark">Last 7 days</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="weeklyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <i class="bi bi-lightning me-2"></i>Quick Actions
+                    </div>
+                    <div class="card-body d-flex flex-column gap-2">
+                        <a th:href="@{/tasks/new}" class="btn btn-primary w-100 text-start">
+                            <i class="bi bi-plus-circle me-2"></i>New Task
+                        </a>
+                        <a th:href="@{/equipment}" class="btn btn-outline-primary w-100 text-start">
+                            <i class="bi bi-thermometer-half me-2"></i>Record Temperature
+                        </a>
+                        <a th:href="@{/forms}" class="btn btn-outline-primary w-100 text-start">
+                            <i class="bi bi-file-earmark-text me-2"></i>Fill a Form
+                        </a>
+                        <a th:href="@{/food-safety/received-goods/new}" class="btn btn-outline-primary w-100 text-start">
+                            <i class="bi bi-box-seam me-2"></i>Log Delivery
+                        </a>
+                        <a th:href="@{/food-safety/diary/new}" class="btn btn-outline-primary w-100 text-start">
+                            <i class="bi bi-journal-text me-2"></i>Add Diary Note
+                        </a>
+                        <a th:href="@{/reports}" class="btn btn-outline-primary w-100 text-start">
+                            <i class="bi bi-clipboard-data me-2"></i>View Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity + Alerts -->
+        <div class="row g-3">
+            <div class="col-12 col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-activity me-2"></i>Recent Activity</span>
+                        <a th:href="@{/food-safety/diary}" class="text-decoration-none small">View all</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush" th:if="${recentActivity != null and !recentActivity.isEmpty()}">
+                            <div class="list-group-item d-flex justify-content-between align-items-start py-3 px-4" th:each="activity : ${recentActivity}">
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center flex-shrink-0" style="width:36px;height:36px;">
+                                        <i class="bi bi-clock-history"></i>
+                                    </div>
+                                    <div>
+                                        <p class="mb-0 small fw-medium" th:text="${activity.action}">Action</p>
+                                        <p class="mb-0 text-muted small" th:text="${activity.details}">Details</p>
+                                    </div>
+                                </div>
+                                <small class="text-muted text-nowrap ms-2" th:text="${#temporals.format(activity.createdAt, 'HH:mm')}">00:00</small>
+                            </div>
+                        </div>
+                        <div class="empty-state" th:unless="${recentActivity != null and !recentActivity.isEmpty()}">
+                            <i class="bi bi-inbox"></i>
+                            <p>No recent activity</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span><i class="bi bi-thermometer-high me-2 text-danger"></i>Temperature Alerts</span>
+                        <a th:href="@{/equipment/monitoring}" class="text-decoration-none small">Monitor</a>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush" th:if="${temperatureAlerts != null and !temperatureAlerts.isEmpty()}">
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-3 px-4" th:each="alert : ${temperatureAlerts}">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-flex align-items-center justify-content-center flex-shrink-0" style="width:36px;height:36px;">
+                                        <i class="bi bi-exclamation-triangle-fill"></i>
+                                    </div>
+                                    <span class="fw-medium small" th:text="${alert.equipmentName}">Equipment</span>
+                                </div>
+                                <span class="badge bg-danger" th:text="${alert.temperature + '°C'}">0°C</span>
+                            </div>
+                        </div>
+                        <div class="empty-state" th:unless="${temperatureAlerts != null and !temperatureAlerts.isEmpty()}">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <p>All temperatures normal</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <th:block layout:fragment="scripts">
+        <script th:inline="javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                var weeklyData = /*[[${weeklyData}]]*/ null;
+                var labels = weeklyData ? weeklyData.labels : ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+                var completed = weeklyData ? weeklyData.completed : [0,0,0,0,0,0,0];
+                var missed = weeklyData ? weeklyData.missed : [0,0,0,0,0,0,0];
+
+                var ctx = document.getElementById('weeklyChart');
+                if (ctx && typeof Chart !== 'undefined') {
+                    new Chart(ctx.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [
+                                {
+                                    label: 'Completed',
+                                    data: completed,
+                                    backgroundColor: 'rgba(99, 102, 241, 0.8)',
+                                    borderColor: 'rgba(99, 102, 241, 1)',
+                                    borderWidth: 0,
+                                    borderRadius: 6,
+                                    barPercentage: 0.6
+                                },
+                                {
+                                    label: 'Missed',
+                                    data: missed,
+                                    backgroundColor: 'rgba(239, 68, 68, 0.3)',
+                                    borderColor: 'rgba(239, 68, 68, 0.6)',
+                                    borderWidth: 0,
+                                    borderRadius: 6,
+                                    barPercentage: 0.6
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { intersect: false, mode: 'index' },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: { stepSize: 1, font: { size: 12 } },
+                                    grid: { color: 'rgba(0,0,0,0.04)' },
+                                    border: { display: false }
+                                },
+                                x: {
+                                    grid: { display: false },
+                                    ticks: { font: { size: 12 } },
+                                    border: { display: false }
+                                }
+                            },
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: { usePointStyle: true, pointStyle: 'circle', padding: 20, font: { size: 12 } }
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+        </script>
+    </th:block>
+</body>
+</html>

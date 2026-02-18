@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>My Profile</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-person-circle"></i> My Profile</h2>
+    </div>
+
+    <div th:if="${param.updated}" class="alert alert-success" data-auto-dismiss>
+        <i class="bi bi-check-circle"></i> Profile updated successfully.
+    </div>
+    <div th:if="${param.pinUpdated}" class="alert alert-success" data-auto-dismiss>
+        <i class="bi bi-check-circle"></i> PIN updated successfully.
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Personal Information</h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/profile}" method="post">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="firstName" class="form-label">First Name</label>
+                                <input type="text" class="form-control" id="firstName" name="firstName"
+                                       th:value="${user.firstName}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="lastName" class="form-label">Last Name</label>
+                                <input type="text" class="form-control" id="lastName" name="lastName"
+                                       th:value="${user.lastName}" required>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email"
+                                       th:value="${user.email}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label">Phone</label>
+                                <input type="tel" class="form-control" id="phone" name="phone"
+                                       th:value="${user.phone}">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Role</label>
+                            <input type="text" class="form-control" th:value="${user.role}" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Organization</label>
+                            <input type="text" class="form-control" th:value="${user.organization?.name}" disabled>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">PIN Management</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Your 4-digit PIN is used to sign off on tasks and form submissions.</p>
+                    <div th:if="${user.pin != null}" class="mb-3">
+                        <span class="badge bg-success"><i class="bi bi-check-circle"></i> PIN is set</span>
+                    </div>
+                    <div th:unless="${user.pin != null}" class="mb-3">
+                        <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle"></i> No PIN set</span>
+                    </div>
+                    <form th:action="@{/profile/pin}" method="post">
+                        <div class="mb-3">
+                            <label for="pin" class="form-label">New PIN (4 digits)</label>
+                            <input type="text" class="form-control" id="pin" name="pin"
+                                   maxlength="4" pattern="[0-9]{4}" placeholder="0000" required
+                                   style="font-size: 1.5rem; text-align: center; letter-spacing: 0.5rem;">
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-key"></i> Update PIN
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Account Info</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Member since:</strong> <span th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}"></span></p>
+                    <p><strong>Last login:</strong> <span th:text="${user.lastLogin != null ? #temporals.format(user.lastLogin, 'dd MMM yyyy HH:mm') : 'N/A'}"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title th:text="${correctiveAction != null ? correctiveAction.title : 'Corrective Action'}">Corrective Action</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title" th:text="${correctiveAction != null ? correctiveAction.title : 'Corrective Action'}">Corrective Action</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/tasks/corrective-actions}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Corrective Actions
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0" th:text="${correctiveAction.title}">Title</h5>
+                <span class="badge" th:classappend="${(correctiveAction.status != null and correctiveAction.status.name() == 'CLOSED') ? 'bg-success' : ((correctiveAction.status != null and correctiveAction.status.name() == 'RESOLVED') ? 'bg-info' : ((correctiveAction.status != null and correctiveAction.status.name() == 'IN_PROGRESS') ? 'bg-primary' : 'bg-warning text-dark'))}"
+                      th:text="${correctiveAction.status}">OPEN</span>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-3 text-muted">Severity</dt>
+                    <dd class="col-sm-9">
+                        <span class="badge" th:classappend="${(correctiveAction.severity != null and correctiveAction.severity.name() == 'CRITICAL') ? 'bg-danger' : ((correctiveAction.severity != null and correctiveAction.severity.name() == 'HIGH') ? 'bg-warning text-dark' : 'bg-secondary')}"
+                              th:text="${correctiveAction.severity}">MEDIUM</span>
+                    </dd>
+                    <dt class="col-sm-3 text-muted">Assigned To</dt>
+                    <dd class="col-sm-9" th:text="${correctiveAction.assignedTo != null ? (correctiveAction.assignedTo.firstName + ' ' + correctiveAction.assignedTo.lastName) : '-'">-</dd>
+                    <dt class="col-sm-3 text-muted">Due Date</dt>
+                    <dd class="col-sm-9" th:text="${correctiveAction.dueDate != null ? #temporals.format(correctiveAction.dueDate, 'yyyy-MM-dd') : '-'}">-</dd>
+                    <dt class="col-sm-3 text-muted">Created</dt>
+                    <dd class="col-sm-9" th:text="${correctiveAction.createdAt != null ? #temporals.format(correctiveAction.createdAt, 'yyyy-MM-dd HH:mm') : '-'}">-</dd>
+                    <dt class="col-sm-3 text-muted">Description</dt>
+                    <dd class="col-sm-9" th:text="${correctiveAction.description ?: '-'}">-</dd>
+                    <dt class="col-sm-3 text-muted" th:if="${correctiveAction.resolution != null}">Resolution</dt>
+                    <dd class="col-sm-9" th:if="${correctiveAction.resolution != null}" th:text="${correctiveAction.resolution}">-</dd>
+                </dl>
+                <div class="mt-4" th:if="${correctiveAction.status != null and correctiveAction.status.name() != 'RESOLVED' and correctiveAction.status.name() != 'CLOSED'}">
+                    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#resolveModal"
+                            th:attr="data-action-id=${correctiveAction.id}">Resolve</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="resolveModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="post" id="resolveForm">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Resolve Corrective Action</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <label for="resolution" class="form-label">Resolution</label>
+                            <textarea name="resolution" id="resolution" class="form-control" rows="4" required></textarea>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-success">Resolve</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <th:block layout:fragment="scripts">
+        <script th:inline="javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                var modal = document.getElementById('resolveModal');
+                var form = document.getElementById('resolveForm');
+                var actionId = /*[[${correctiveAction != null ? correctiveAction.id : ''}]]*/ '';
+                if (modal && form && actionId) {
+                    form.action = '/tasks/corrective-actions/' + actionId + '/resolve';
+                    modal.addEventListener('show.bs.modal', function() {
+                        form.querySelector('#resolution').value = '';
+                    });
+                }
+            });
+        </script>
+    </th:block>
+</body>
+</html>

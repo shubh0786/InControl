@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Suppliers</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-truck"></i> Suppliers</h2>
+        <div>
+            <a th:href="@{/resources}" class="btn btn-outline-primary me-2">
+                <i class="bi bi-folder"></i> Resources
+            </a>
+            <a th:href="@{/suppliers/new}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Add Supplier
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" data-auto-dismiss>
+        <i class="bi bi-check-circle"></i> <span th:text="${successMessage}"></span>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Contact Person</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="supplier : ${suppliers}">
+                            <td>
+                                <strong th:text="${supplier.name}"></strong>
+                            </td>
+                            <td th:text="${supplier.contactPerson}"></td>
+                            <td>
+                                <a th:href="'mailto:' + ${supplier.email}" th:text="${supplier.email}"></a>
+                            </td>
+                            <td th:text="${supplier.phone}"></td>
+                            <td>
+                                <span class="badge bg-info" th:text="${supplier.category}"></span>
+                            </td>
+                            <td>
+                                <span th:if="${supplier.active}" class="badge bg-success">Active</span>
+                                <span th:unless="${supplier.active}" class="badge bg-secondary">Inactive</span>
+                            </td>
+                            <td>
+                                <a th:href="@{/suppliers/{id}/edit(id=${supplier.id})}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form th:action="@{/suppliers/{id}/delete(id=${supplier.id})}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm-delete>
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(suppliers)}">
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="bi bi-truck" style="font-size: 2rem;"></i>
+                                <p class="mt-2">No suppliers added yet. <a th:href="@{/suppliers/new}">Add your first supplier</a></p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

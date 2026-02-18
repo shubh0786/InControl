@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Audit Report</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">Audit Report</th:block>
+    <main layout:fragment="content">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+            <h2 class="mb-0">Audit-Ready Report</h2>
+            <button type="button" class="btn btn-primary btn-lg" onclick="window.print()">
+                <i class="bi bi-printer me-2"></i>Print
+            </button>
+        </div>
+
+        <div class="card mb-4" id="auditReport">
+            <div class="card-body">
+                <div class="text-center border-bottom pb-4 mb-4">
+                    <h4 th:text="${organization?.name ?: 'Organization Name'}">Organization Name</h4>
+                    <p class="text-muted mb-0" th:text="${organization?.industry ?: ''}">Food Safety Compliance Report</p>
+                    <p class="text-muted small" th:text="${#temporals.format(#temporals.createNow(), 'dd MMMM yyyy')}">Report Date</p>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded text-center">
+                            <h6 class="text-muted small mb-1">Compliance Score</h6>
+                            <h4 class="mb-0" th:text="${complianceScore != null ? complianceScore + '%' : '0%'}">0%</h4>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded text-center">
+                            <h6 class="text-muted small mb-1">Total Tasks</h6>
+                            <h4 class="mb-0" th:text="${totalTasks != null ? totalTasks : 0}">0</h4>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded text-center">
+                            <h6 class="text-muted small mb-1">Completion Rate</h6>
+                            <h4 class="mb-0" th:text="${completionRate != null ? completionRate + '%' : '0%'}">0%</h4>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="p-3 bg-light rounded text-center">
+                            <h6 class="text-muted small mb-1">Open Actions</h6>
+                            <h4 class="mb-0" th:text="${openActions != null ? openActions : 0}">0</h4>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="mb-2">Task Completion Summary</h6>
+                <div class="table-responsive mb-4">
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Task</th>
+                                <th>Frequency</th>
+                                <th>Completed</th>
+                                <th>Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="task : ${taskSummary}">
+                                <td th:text="${task.name}">-</td>
+                                <td th:text="${task.frequency}">-</td>
+                                <td th:text="${task.completed}">-</td>
+                                <td th:text="${task.rate != null ? task.rate + '%' : '-'}">-</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(taskSummary)}">
+                                <td colspan="4" class="text-center text-muted">No task data</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h6 class="mb-2">Temperature Compliance Summary</h6>
+                <div class="table-responsive mb-4">
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Equipment</th>
+                                <th>Location</th>
+                                <th>Readings</th>
+                                <th>In Range</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="temp : ${temperatureSummary}">
+                                <td th:text="${temp.equipmentName}">-</td>
+                                <td th:text="${temp.location}">-</td>
+                                <td th:text="${temp.totalReadings}">-</td>
+                                <td th:text="${temp.inRange}">-</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(temperatureSummary)}">
+                                <td colspan="4" class="text-center text-muted">No temperature data</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h6 class="mb-2">Corrective Actions Summary</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Action</th>
+                                <th>Status</th>
+                                <th>Due Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="action : ${correctiveActionsSummary}">
+                                <td th:text="${action.description}">-</td>
+                                <td th:text="${action.status}">-</td>
+                                <td th:text="${action.dueDate}">-</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(correctiveActionsSummary)}">
+                                <td colspan="3" class="text-center text-muted">No corrective actions</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <style>
+        @media print {
+            .sidebar, .sidebar-overlay, .sidebar-toggle, .top-header, .btn, nav, .breadcrumb { display: none !important; }
+            .main-content { margin: 0 !important; padding: 0 !important; }
+        }
+    </style>
+</body>
+</html>

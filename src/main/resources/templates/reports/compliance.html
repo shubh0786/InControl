@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Compliance Report</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">Compliance Report</th:block>
+    <main layout:fragment="content">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+            <h2 class="mb-0">Compliance Report</h2>
+            <form th:action="@{/reports/compliance}" method="get" class="d-flex gap-2 align-items-center">
+                <label class="form-label mb-0">Date Range:</label>
+                <input type="date" name="startDate" class="form-control form-control-sm" th:value="${startDate}" style="width: auto;"/>
+                <span>to</span>
+                <input type="date" name="endDate" class="form-control form-control-sm" th:value="${endDate}" style="width: auto;"/>
+                <button type="submit" class="btn btn-sm btn-primary">Apply</button>
+            </form>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-lg-4">
+                <div class="card text-center">
+                    <div class="card-body py-5">
+                        <h6 class="text-muted mb-2">Compliance Score</h6>
+                        <div class="display-4 fw-bold" th:classappend="${(complianceScore != null and complianceScore >= 80) ? 'text-success' : ((complianceScore != null and complianceScore >= 60) ? 'text-warning' : 'text-danger')}"
+                             th:text="${complianceScore != null ? complianceScore + '%' : '0%'}">0%</div>
+                        <div class="progress mt-3" style="height: 8px;">
+                            <div class="progress-bar" th:classappend="${(complianceScore != null and complianceScore >= 80) ? 'bg-success' : ((complianceScore != null and complianceScore >= 60) ? 'bg-warning' : 'bg-danger')}"
+                                 th:style="'width: ' + (${complianceScore != null ? complianceScore : 0}) + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-8">
+                <div class="card">
+                    <div class="card-header">Task Completion Breakdown</div>
+                    <div class="card-body">
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="complianceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-4" th:if="${areasOfConcern != null and !areasOfConcern.isEmpty()}">
+            <div class="card-header bg-warning text-dark">
+                <i class="bi bi-exclamation-triangle me-2"></i>Areas of Concern
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item" th:each="concern : ${areasOfConcern}" th:text="${concern}">Area of concern</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <th:block layout:fragment="scripts">
+        <script th:inline="javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                var labels = /*[[${complianceChartLabels}]]*/ [];
+                var data = /*[[${complianceChartData}]]*/ [];
+                if (typeof Chart !== 'undefined' && document.getElementById('complianceChart')) {
+                    new Chart(document.getElementById('complianceChart').getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                data: data,
+                                backgroundColor: ['rgba(37, 99, 235, 0.8)', 'rgba(34, 197, 94, 0.8)', 'rgba(234, 179, 8, 0.8)', 'rgba(239, 68, 68, 0.8)']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'bottom' }
+                            }
+                        }
+                    });
+                }
+            });
+        </script>
+    </th:block>
+</body>
+</html>

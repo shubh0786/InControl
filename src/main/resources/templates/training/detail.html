@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title th:text="${module.title}">Training Module</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title" th:text="${module.title}">Training Module</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/training}" class="btn btn-link text-decoration-none p-0">
+                <i class="bi bi-arrow-left me-1"></i>Back to Training
+            </a>
+        </div>
+
+        <div class="row">
+            <div class="col-12 col-lg-8">
+                <div class="card mb-4">
+                    <div class="card-header">Module Content</div>
+                    <div class="card-body">
+                        <div th:utext="${module.content}" th:if="${module.content}">Training content here...</div>
+                        <p th:unless="${module.content}" class="text-muted">No content available.</p>
+                    </div>
+                </div>
+
+                <div class="card" th:if="${result == null}">
+                    <div class="card-header">Quiz</div>
+                    <div class="card-body">
+                        <form th:action="@{/training/{id}/submit(id=${module.id})}" method="post">
+                            <div th:each="question, iterStat : ${module.questions}" class="mb-4">
+                                <div class="mb-2">
+                                    <strong th:text="${iterStat.count + '. ' + question.text}">Question text</strong>
+                                </div>
+                                <div class="ms-3" th:each="option : ${question.options != null ? #strings.arraySplit(question.options, ',') : {}}">
+                                    <div class="form-check">
+                                        <input type="radio" class="form-check-input" th:name="'answers[' + ${iterStat.index} + ']'" th:id="'q' + ${iterStat.index} + '_' + ${iterStat.index}" th:value="${option.trim()}"/>
+                                        <label class="form-check-label" th:for="'q' + ${iterStat.index} + '_' + ${iterStat.index}" th:text="${option.trim()}">Option</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-send me-2"></i>Submit Quiz
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card" th:if="${result != null}">
+                    <div class="card-header">Quiz Result</div>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <h4 th:text="${result.score != null ? result.score + '%' : '0%'}">0%</h4>
+                            <span class="badge fs-6" th:classappend="${result.passed} ? 'bg-success' : 'bg-danger'"
+                                  th:text="${result.passed} ? 'Passed' : 'Failed'">Passed</span>
+                        </div>
+                        <p class="text-muted small mb-0" th:if="${result.completedAt != null}">
+                            Completed on <span th:text="${#temporals.format(result.completedAt, 'dd/MM/yyyy HH:mm')}">-</span>
+                        </p>
+                        <a th:href="@{/training}" class="btn btn-outline-primary mt-3">Back to Training</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

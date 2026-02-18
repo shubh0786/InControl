@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title th:text="${'Submission #' + (submission != null ? submission.id : '')}">Submission</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title" th:text="${'Submission #' + (submission != null ? submission.id : '')}">Submission</th:block>
+    <main layout:fragment="content">
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <a th:href="@{/forms/{id}/submissions(id=${submission.formTemplate.id})}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-2"></i>Back to Submissions
+            </a>
+            <button type="button" class="btn btn-outline-primary" onclick="window.print();">
+                <i class="bi bi-printer me-2"></i>Print
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-1" th:text="${submission.formTemplate.name}">Form Name</h5>
+                <div class="small text-muted">
+                    <span th:text="${submission.submittedBy != null ? (submission.submittedBy.firstName + ' ' + submission.submittedBy.lastName) : 'Unknown'">Submitted by</span>
+                    &bull;
+                    <span th:text="${submission.submittedAt != null ? #temporals.format(submission.submittedAt, 'yyyy-MM-dd HH:mm') : '-'}">Date</span>
+                    &bull;
+                    <span>PIN: <span th:text="${submission.pinUsed != null ? submission.pinUsed : '-'}">****</span></span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h6 class="text-muted mb-3">Field Values</h6>
+                <dl class="row mb-0">
+                    <th:block th:each="fv : ${submission.fieldValues}">
+                        <dt class="col-sm-4 text-muted fw-normal" th:text="${(fv.formField != null ? fv.formField.label : 'Field') + ':'}">Label</dt>
+                        <dd class="col-sm-8 mb-2" th:text="${fv.value != null ? fv.value : '-'}">Value</dd>
+                    </th:block>
+                </dl>
+                <div th:if="${#lists.isEmpty(submission.fieldValues)}" class="text-muted">
+                    No field values recorded.
+                </div>
+
+                <div th:if="${submission.photos != null and !submission.photos.isEmpty()}" class="mt-4">
+                    <h6 class="text-muted mb-3">Photos</h6>
+                    <div class="row g-2">
+                        <div class="col-6 col-md-4" th:each="photo : ${submission.photos}">
+                            <div class="border rounded p-2 text-center">
+                                <img th:if="${photo.filePath}" th:src="${photo.filePath}" alt="Photo" class="img-fluid" style="max-height: 150px;"/>
+                                <p class="small mb-0 mt-1" th:text="${photo.caption != null ? photo.caption : 'Photo'}">Caption</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

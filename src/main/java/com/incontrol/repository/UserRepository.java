@@ -1,0 +1,19 @@
+package com.incontrol.repository;
+
+import com.incontrol.model.Role;
+import com.incontrol.model.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface UserRepository extends JpaRepository<User, Long> {
+
+    Optional<User> findByEmail(String email);
+    Optional<User> findByPin(String pin);
+    List<User> findByOrganizationId(Long organizationId);
+    List<User> findBySiteId(Long siteId);
+    List<User> findByOrganizationIdAndRole(Long organizationId, Role role);
+}

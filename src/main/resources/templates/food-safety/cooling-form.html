@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>New Cooling Log</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">New Cooling Log</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/food-safety/cooling}" class="btn btn-link text-decoration-none p-0">
+                <i class="bi bi-arrow-left me-1"></i>Back to Cooling Logs
+            </a>
+        </div>
+
+        <div class="alert alert-info mb-4" role="alert">
+            <h6 class="alert-heading"><i class="bi bi-info-circle me-2"></i>Cooling Rules</h6>
+            <p class="mb-0">Stage 1: Food reaches 60°C → Stage 2: Must reach 21°C within 2 hours → Stage 3: Must reach 5°C within 4 hours total</p>
+        </div>
+
+        <form th:action="@{/food-safety/cooling}" th:object="${coolingLog}" method="post">
+            <div class="card mb-4">
+                <div class="card-header">Cooling Log Details</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="foodItem" class="form-label">Food Item <span class="text-danger">*</span></label>
+                            <input type="text" id="foodItem" class="form-control" th:field="*{foodItem}" required placeholder="e.g. Chicken Curry"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="cookingMethod" class="form-label">Cooking Method</label>
+                            <input type="text" id="cookingMethod" class="form-control" th:field="*{cookingMethod}" placeholder="e.g. Boiled"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="coolingMethod" class="form-label">Cooling Method</label>
+                            <select id="coolingMethod" class="form-select" th:field="*{coolingMethod}">
+                                <option value="Blast Chiller">Blast Chiller</option>
+                                <option value="Cooling Rack">Cooling Rack</option>
+                                <option value="Smaller Portions">Smaller Portions</option>
+                                <option value="Ice Bath">Ice Bath</option>
+                                <option value="Shallow Container">Shallow Container</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="startTemperature" class="form-label">Start Temperature (°C)</label>
+                            <input type="number" id="startTemperature" class="form-control" th:field="*{startTemperature}" step="0.1" placeholder="e.g. 85"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="startTime" class="form-label">Start Time</label>
+                            <input type="datetime-local" id="startTime" class="form-control" th:field="*{startTime}"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="temperatureAfter2Hours" class="form-label">Temperature After 2 Hours (°C)</label>
+                            <input type="number" id="temperatureAfter2Hours" class="form-control" th:field="*{temperatureAfter2Hours}" step="0.1" placeholder="e.g. 18"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="checkTime2Hours" class="form-label">2-Hour Check Time</label>
+                            <input type="datetime-local" id="checkTime2Hours" class="form-control" th:field="*{checkTime2Hours}"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="temperatureAfter4Hours" class="form-label">Temperature After 4 Hours (°C)</label>
+                            <input type="number" id="temperatureAfter4Hours" class="form-control" th:field="*{temperatureAfter4Hours}" step="0.1" placeholder="e.g. 4"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="checkTime4Hours" class="form-label">4-Hour Check Time</label>
+                            <input type="datetime-local" id="checkTime4Hours" class="form-control" th:field="*{checkTime4Hours}"/>
+                        </div>
+                        <div class="col-12">
+                            <label for="notes" class="form-label">Notes</label>
+                            <textarea id="notes" class="form-control" th:field="*{notes}" rows="2" placeholder="Additional notes..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label for="correctionTaken" class="form-label">Correction Taken</label>
+                            <textarea id="correctionTaken" class="form-control" th:field="*{correctionTaken}" rows="2" placeholder="Describe corrective action if temps were out of range..."></textarea>
+                            <small class="form-text text-muted">Complete if temperatures were out of range</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-2"></i>Save
+                </button>
+                <a th:href="@{/food-safety/cooling}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

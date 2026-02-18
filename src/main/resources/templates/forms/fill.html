@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title th:text="${template != null ? template.name : 'Fill Form'}">Fill Form</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title" th:text="${template != null ? template.name : 'Fill Form'}">Fill Form</th:block>
+    <main layout:fragment="content">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-1" th:text="${template.name}">Form Name</h5>
+                <p class="text-muted small mb-0" th:if="${template.description}" th:text="${template.description}">Description</p>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/forms/{id}/submit(id=${template.id})}" method="post">
+                    <div class="mb-4 p-3 bg-light rounded">
+                        <label class="form-label fw-bold">Your PIN (4 digits)</label>
+                        <div class="pin-input-group d-flex gap-2" style="max-width: 200px;">
+                            <input type="text" name="pin" maxlength="4" class="form-control text-center pin-single" style="width: 4rem; font-size: 1.25rem;" inputmode="numeric" pattern="[0-9]{4}" placeholder="****" required/>
+                        </div>
+                    </div>
+
+                    <div th:each="field : ${fields}" class="mb-4">
+                        <th:block th:if="${field.fieldType.name() == 'SECTION_HEADER'}">
+                            <h5 class="border-bottom pb-2" th:text="${field.label}">Section</h5>
+                        </th:block>
+                        <th:block th:if="${field.fieldType.name() != 'SECTION_HEADER'}">
+                            <label th:if="${field.fieldType.name() != 'CHECKBOX'}" class="form-label" th:for="'field_' + ${field.id}">
+                                <span th:text="${field.label}">Label</span>
+                                <span th:if="${field.required}" class="text-danger">*</span>
+                            </label>
+                            <div th:switch="${field.fieldType.name()}">
+                                <input th:case="'TEXT'" type="text" th:id="'field_' + ${field.id}" th:name="'field_' + ${field.id}" class="form-control"
+                                       th:attr="placeholder=${field.snippet != null ? field.snippet : field.placeholder}, required=${field.required}"/>
+                                <textarea th:case="'TEXTAREA'" th:id="'field_' + ${field.id}" th:name="'field_' + ${field.id}" class="form-control" rows="3"
+                                          th:attr="placeholder=${field.snippet != null ? field.snippet : field.placeholder}, required=${field.required}"></textarea>
+                                <input th:case="'NUMBER'" type="number" th:id="'field_' + ${field.id}" th:name="'field_' + ${field.id}" class="form-control"
+                                       th:attr="placeholder=${field.snippet != null ? field.snippet : field.placeholder}, required=${field.required}, min=${field.minValue}, max=${field.maxValue}"/>
+                                <input th:case="'TEMPERATURE'" type="number" step="0.1" th:id="'field_' + ${field.id}" th:name="'field_' + ${field.id}" class="form-control" data-temperature="true"
+                                       th:attr="placeholder=${field.snippet != null ? field.snippet : (field.minValue != null and field.maxValue != null ? 'Range: ' + field.minValue + ' - ' + field.maxValue : field.placeholder)}, required=${field.required}, min=${field.minValue}, max=${field.maxValue}"/>
+                                <div th:case="'CHECKBOX'" class="form-check">
+                                    <input type="checkbox" th:id="'field_' + ${field.id}" th:name="'field_' + ${field.id}" value="true" class="form-check-input"
+                                           th:attr="required=${field.required}"/>
+                                    <label class="form-check-label" th:for="'field_' + ${field.id}" th:text="${field.label}">Label</label>
+                                </div>
+                                <select th:case="'DROPDOWN'" th:id="'field_' + ${field.id}" th:name="'field_' + ${field.id}" class="form-select"
+                                        th:attr="required=${field.required}">
+                                    <option value="">-- Select --</option>
+                                    <option th:each="opt : ${field.options != null and !#strings.isEmpty(field.options) ? #strings.arraySplit(field.options, ',') : {}}" th:value="${#strings.trim(opt)}" th:text="${#strings.trim(opt)}">Option</option>
+                                </select>
+                                <div th:case="'RADIO'" class="d-flex flex-column gap-1">
+                                    <div th:each="opt, optStat : ${field.options != null and !#strings.isEmpty(field.options) ? #strings.arraySplit(field.options, ',') : {}}" class="form-check">
+                                        <input type="radio" th:id="'field_' + ${field.id} + '_' + ${optStat.index}" th:name="'field_' + ${field.id}" th:value="${#strings.trim(opt)}" class="form-check-input"
+                                               th:attr="required=${field.required}"/>
+                                        <label class="form-check-label" th:for="'field_' + ${field.id} + '_' + ${optStat.index}" th:text="${#strings.trim(opt)}">Option</label>
+                                    </div>
+                                </div>
+                                <input th:case="'DATE'" type="date" th:id="'field_' + ${field.id}" th:name="'field_' + ${field.id}" class="form-control"
+                                       th:attr="required=${field.required}"/>
+                                <input th:case="'TIME'" type="time" th:id="'field_' + ${field.id}" th:name="'field_' + ${field.id}" class="form-control"
+                                       th:attr="required=${field.required}"/>
+                                <input th:case="'PHOTO'" type="file" th:id="'field_' + ${field.id}" th:name="'field_' + ${field.id}" class="form-control" accept="image/*"
+                                       th:attr="required=${field.required}"/>
+                                <div th:case="'SIGNATURE'" class="border rounded p-3 bg-light" style="min-height: 120px;">
+                                    <canvas th:id="'sig_' + ${field.id}" width="300" height="120" style="border: 1px solid #ccc; cursor: crosshair;"></canvas>
+                                    <input type="hidden" th:id="'field_' + ${field.id}" th:name="'field_' + ${field.id}" value=""/>
+                                    <p class="small text-muted mt-2 mb-0">Sign in the box above (placeholder - signature capture not implemented)</p>
+                                </div>
+                                <input th:case="*" type="text" th:id="'field_' + ${field.id}" th:name="'field_' + ${field.id}" class="form-control"
+                                       th:attr="placeholder=${field.snippet != null ? field.snippet : field.placeholder}, required=${field.required}"/>
+                            </div>
+                        </th:block>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">Submit</button>
+                        <a th:href="@{/forms}" class="btn btn-outline-secondary ms-2">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

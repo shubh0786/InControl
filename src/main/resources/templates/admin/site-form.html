@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title th:text="${site?.id != null} ? 'Edit Site' : 'Add Site'">Add Site</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title" th:text="${site?.id != null} ? 'Edit Site' : 'Add Site'">Add Site</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/admin/sites}" class="btn btn-link text-decoration-none p-0">
+                <i class="bi bi-arrow-left me-1"></i>Back to Sites
+            </a>
+        </div>
+
+        <form th:action="${site?.id != null} ? @{/admin/sites/{id}/edit(id=${site.id})} : @{/admin/sites/new}"
+              th:object="${site}" method="post">
+            <div class="card">
+                <div class="card-header">Site Details</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                            <input type="text" id="name" class="form-control" th:field="*{name}" required placeholder="Site name"/>
+                        </div>
+                        <div class="col-12">
+                            <label for="address" class="form-label">Address</label>
+                            <textarea id="address" class="form-control" th:field="*{address}" rows="2" placeholder="Full address"></textarea>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="phone" class="form-label">Phone</label>
+                            <input type="tel" id="phone" class="form-control" th:field="*{phone}" placeholder="Phone number"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="type" class="form-label">Type</label>
+                            <input type="text" id="type" class="form-control" th:field="*{type}" placeholder="e.g. Restaurant, Warehouse"/>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input type="checkbox" id="active" class="form-check-input" th:field="*{active}"/>
+                                <label for="active" class="form-check-label">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-2"></i><span th:text="${site?.id != null} ? 'Update Site' : 'Add Site'">Save</span>
+                </button>
+                <a th:href="@{/admin/sites}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

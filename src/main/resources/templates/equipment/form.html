@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title th:text="${equipment?.id != null} ? 'Edit Equipment' : 'Add Equipment'">Add Equipment</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title" th:text="${equipment?.id != null} ? 'Edit Equipment' : 'Add Equipment'">Add Equipment</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/equipment}" class="btn btn-link text-decoration-none p-0">
+                <i class="bi bi-arrow-left me-1"></i>Back to Equipment
+            </a>
+        </div>
+
+        <form th:action="${equipment?.id != null} ? @{/equipment/{id}/edit(id=${equipment.id})} : @{/equipment/new}"
+              th:object="${equipment}" method="post" th:method="post">
+            <div class="row g-4">
+                <div class="col-12 col-lg-8">
+                    <div class="card">
+                        <div class="card-header">Equipment Details</div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                                    <input type="text" id="name" class="form-control" th:field="*{name}" required placeholder="e.g. Main Fridge"/>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label for="type" class="form-label">Type</label>
+                                    <select id="type" class="form-select" th:field="*{type}">
+                                        <option value="Fridge">Fridge</option>
+                                        <option value="Freezer">Freezer</option>
+                                        <option value="Cool Room">Cool Room</option>
+                                        <option value="Oven">Oven</option>
+                                        <option value="Hot Hold">Hot Hold</option>
+                                        <option value="Display">Display</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label for="brand" class="form-label">Brand</label>
+                                    <input type="text" id="brand" class="form-control" th:field="*{brand}" placeholder="Brand name"/>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label for="model" class="form-label">Model</label>
+                                    <input type="text" id="model" class="form-control" th:field="*{model}" placeholder="Model number"/>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label for="serialNumber" class="form-label">Serial Number</label>
+                                    <input type="text" id="serialNumber" class="form-control" th:field="*{serialNumber}" placeholder="Serial number"/>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label for="location" class="form-label">Location</label>
+                                    <input type="text" id="location" class="form-control" th:field="*{location}" placeholder="e.g. Kitchen, Storage"/>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <label for="minTemp" class="form-label">Min Temp (°C)</label>
+                                    <input type="number" id="minTemp" class="form-control" th:field="*{minTemp}" step="0.1" placeholder="0"/>
+                                </div>
+                                <div class="col-12 col-md-4">
+                                    <label for="maxTemp" class="form-label">Max Temp (°C)</label>
+                                    <input type="number" id="maxTemp" class="form-control" th:field="*{maxTemp}" step="0.1" placeholder="5"/>
+                                </div>
+                                <div class="col-12 col-md-4 d-flex align-items-end">
+                                    <div class="form-check">
+                                        <input type="checkbox" id="monitoringEnabled" class="form-check-input" th:field="*{monitoringEnabled}"/>
+                                        <label for="monitoringEnabled" class="form-check-label">Enable Monitoring</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-4">
+                    <div class="card">
+                        <div class="card-header">Maintenance</div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="lastMaintenanceDate" class="form-label">Last Maintenance Date</label>
+                                <input type="date" id="lastMaintenanceDate" class="form-control" th:field="*{lastMaintenanceDate}"/>
+                            </div>
+                            <div class="mb-3">
+                                <label for="nextMaintenanceDate" class="form-label">Next Maintenance Date</label>
+                                <input type="date" id="nextMaintenanceDate" class="form-control" th:field="*{nextMaintenanceDate}"/>
+                            </div>
+                            <div>
+                                <label for="maintenanceNotes" class="form-label">Maintenance Notes</label>
+                                <textarea id="maintenanceNotes" class="form-control" th:field="*{maintenanceNotes}" rows="4" placeholder="Notes about maintenance..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-2"></i><span th:text="${equipment?.id != null} ? 'Update Equipment' : 'Add Equipment'">Save</span>
+                </button>
+                <a th:href="@{/equipment}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

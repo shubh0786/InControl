@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>New Diary Entry</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">New Diary Entry</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/food-safety/diary}" class="btn btn-link text-decoration-none p-0">
+                <i class="bi bi-arrow-left me-1"></i>Back to Diary Notes
+            </a>
+        </div>
+
+        <form th:action="@{/food-safety/diary}" th:object="${diaryEntry}" method="post">
+            <div class="card mb-4">
+                <div class="card-header">Diary Entry Details</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                            <input type="text" id="title" class="form-control" th:field="*{title}" required placeholder="Entry title"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="category" class="form-label">Category</label>
+                            <select id="category" class="form-select" th:field="*{category}">
+                                <option value="General">General</option>
+                                <option value="Incident">Incident</option>
+                                <option value="Maintenance">Maintenance</option>
+                                <option value="Audit">Audit</option>
+                                <option value="Training">Training</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-check mt-4">
+                                <input type="checkbox" id="important" class="form-check-input" th:field="*{important}"/>
+                                <label for="important" class="form-check-label">Flag as important for auditors</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label for="content" class="form-label">Content <span class="text-danger">*</span></label>
+                            <textarea id="content" class="form-control" th:field="*{content}" rows="10" required placeholder="Diary entry content..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-2"></i>Save
+                </button>
+                <a th:href="@{/food-safety/diary}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

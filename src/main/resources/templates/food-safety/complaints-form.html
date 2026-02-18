@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>New Customer Complaint</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">New Customer Complaint</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/food-safety/complaints}" class="btn btn-link text-decoration-none p-0">
+                <i class="bi bi-arrow-left me-1"></i>Back to Customer Complaints
+            </a>
+        </div>
+
+        <form th:action="@{/food-safety/complaints}" th:object="${complaint}" method="post">
+            <div class="card mb-4">
+                <div class="card-header">Complaint Details</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="customerName" class="form-label">Customer Name</label>
+                            <input type="text" id="customerName" class="form-control" th:field="*{customerName}" placeholder="Customer name"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="customerEmail" class="form-label">Customer Email</label>
+                            <input type="email" id="customerEmail" class="form-control" th:field="*{customerEmail}" placeholder="email@example.com"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="customerPhone" class="form-label">Customer Phone</label>
+                            <input type="tel" id="customerPhone" class="form-control" th:field="*{customerPhone}" placeholder="Phone number"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="complaintType" class="form-label">Complaint Type</label>
+                            <select id="complaintType" class="form-select" th:field="*{complaintType}">
+                                <option value="Food Quality">Food Quality</option>
+                                <option value="Foreign Object">Foreign Object</option>
+                                <option value="Allergic Reaction">Allergic Reaction</option>
+                                <option value="Food Poisoning">Food Poisoning</option>
+                                <option value="Service">Service</option>
+                                <option value="Hygiene">Hygiene</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="dateOfIncident" class="form-label">Date of Incident</label>
+                            <input type="date" id="dateOfIncident" class="form-control" th:field="*{dateOfIncident}"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="timeOfComplaint" class="form-label">Time of Complaint</label>
+                            <input type="time" id="timeOfComplaint" class="form-control" th:field="*{timeOfComplaint}"/>
+                        </div>
+                        <div class="col-12">
+                            <label for="concern" class="form-label">Concern <span class="text-danger">*</span></label>
+                            <textarea id="concern" class="form-control" th:field="*{concern}" rows="4" required placeholder="Describe the complaint..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label for="actionTaken" class="form-label">Action Taken</label>
+                            <textarea id="actionTaken" class="form-control" th:field="*{actionTaken}" rows="3" placeholder="What action was taken..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label for="notes" class="form-label">Notes</label>
+                            <textarea id="notes" class="form-control" th:field="*{notes}" rows="2" placeholder="Additional notes..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-2"></i>Save
+                </button>
+                <a th:href="@{/food-safety/complaints}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

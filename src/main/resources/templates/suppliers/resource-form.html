@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Upload Resource</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">Upload Resource</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/resources}" class="btn btn-link text-decoration-none p-0">
+                <i class="bi bi-arrow-left me-1"></i>Back to Resources
+            </a>
+        </div>
+
+        <form th:action="@{/resources/upload}" method="post" enctype="multipart/form-data" th:object="${resource}">
+            <div class="card">
+                <div class="card-header">Upload Resource</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                            <input type="text" id="name" class="form-control" th:field="*{name}" required placeholder="Resource name"/>
+                        </div>
+                        <div class="col-12">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea id="description" class="form-control" th:field="*{description}" rows="3" placeholder="Brief description..."></textarea>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="category" class="form-label">Category</label>
+                            <select id="category" class="form-select" th:field="*{category}">
+                                <option value="Policy">Policy</option>
+                                <option value="Procedure">Procedure</option>
+                                <option value="Certificate">Certificate</option>
+                                <option value="Training Material">Training Material</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="file" class="form-label">File <span class="text-danger">*</span></label>
+                            <input type="file" id="file" name="file" class="form-control" required accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"/>
+                            <small class="text-muted">PDF, Word, Excel, or Image files</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-upload me-2"></i>Upload Resource
+                </button>
+                <a th:href="@{/resources}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

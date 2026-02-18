@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>New Sickness Record</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">New Sickness Record</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/food-safety/sickness}" class="btn btn-link text-decoration-none p-0">
+                <i class="bi bi-arrow-left me-1"></i>Back to Sickness Log
+            </a>
+        </div>
+
+        <form th:action="@{/food-safety/sickness}" th:object="${sicknessRecord}" method="post">
+            <div class="card mb-4">
+                <div class="card-header">Sickness Record Details</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label for="staffMemberId" class="form-label">Staff Member <span class="text-danger">*</span></label>
+                            <select id="staffMemberId" class="form-select" th:field="*{staffMemberId}" required>
+                                <option value="">-- Select Staff Member --</option>
+                                <option th:each="staff : ${staffMembers}" th:value="${staff.id}" th:text="${staff.name}">Staff Name</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Symptoms</label>
+                            <div class="d-flex flex-wrap gap-3">
+                                <div class="form-check">
+                                    <input type="checkbox" id="symptomVomiting" class="form-check-input symptom-checkbox" value="Vomiting"/>
+                                    <label for="symptomVomiting" class="form-check-label">Vomiting</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" id="symptomDiarrhoea" class="form-check-input symptom-checkbox" value="Diarrhoea"/>
+                                    <label for="symptomDiarrhoea" class="form-check-label">Diarrhoea</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" id="symptomNausea" class="form-check-input symptom-checkbox" value="Nausea"/>
+                                    <label for="symptomNausea" class="form-check-label">Nausea</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" id="symptomFever" class="form-check-input symptom-checkbox" value="Fever"/>
+                                    <label for="symptomFever" class="form-check-label">Fever</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" id="symptomJaundice" class="form-check-input symptom-checkbox" value="Jaundice"/>
+                                    <label for="symptomJaundice" class="form-check-label">Jaundice</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" id="symptomSoreThroat" class="form-check-input symptom-checkbox" value="Sore Throat"/>
+                                    <label for="symptomSoreThroat" class="form-check-label">Sore Throat</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" id="symptomSkinInfection" class="form-check-input symptom-checkbox" value="Skin Infection"/>
+                                    <label for="symptomSkinInfection" class="form-check-label">Skin Infection</label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="checkbox" id="symptomOther" class="form-check-input symptom-checkbox" value="Other"/>
+                                    <label for="symptomOther" class="form-check-label">Other</label>
+                                </div>
+                            </div>
+                            <input type="hidden" id="symptoms" name="symptoms" th:field="*{symptoms}"/>
+                        </div>
+                        <div class="col-12" id="otherSymptomsWrapper" style="display: none;">
+                            <label for="otherSymptoms" class="form-label">Other Symptoms</label>
+                            <input type="text" id="otherSymptoms" class="form-control" placeholder="Describe other symptoms..."/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="dateOfOnset" class="form-label">Date of Onset</label>
+                            <input type="date" id="dateOfOnset" class="form-control" th:field="*{dateOfOnset}"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="dateReported" class="form-label">Date Reported</label>
+                            <input type="date" id="dateReported" class="form-control" th:field="*{dateReported}"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="actionTaken" class="form-label">Action Taken</label>
+                            <select id="actionTaken" class="form-select" th:field="*{actionTaken}">
+                                <option value="">-- Select --</option>
+                                <option value="Sent Home">Sent Home</option>
+                                <option value="Excluded from Food Handling">Excluded from Food Handling</option>
+                                <option value="Assigned Non-Food Duties">Assigned Non-Food Duties</option>
+                                <option value="Medical Clearance Required">Medical Clearance Required</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-6" id="otherActionWrapper" style="display: none;">
+                            <label for="otherAction" class="form-label">Other Action</label>
+                            <input type="text" id="otherAction" class="form-control" th:field="*{otherAction}" placeholder="Describe other action..."/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="dateCleared" class="form-label">Date Cleared</label>
+                            <input type="date" id="dateCleared" class="form-control" th:field="*{dateCleared}"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="form-check mt-4">
+                                <input type="checkbox" id="medicalCertificate" class="form-check-input" th:field="*{medicalCertificate}"/>
+                                <label for="medicalCertificate" class="form-check-label">Medical Certificate</label>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label for="notes" class="form-label">Notes</label>
+                            <textarea id="notes" class="form-control" th:field="*{notes}" rows="3" placeholder="Additional notes..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-2"></i>Save
+                </button>
+                <a th:href="@{/food-safety/sickness}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+
+        <th:block layout:fragment="scripts">
+            <script th:inline="javascript">
+                document.addEventListener('DOMContentLoaded', function() {
+                    var symptomCheckboxes = document.querySelectorAll('.symptom-checkbox');
+                    var symptomsInput = document.getElementById('symptoms');
+                    var otherSymptomsWrapper = document.getElementById('otherSymptomsWrapper');
+                    var otherSymptomsInput = document.getElementById('otherSymptoms');
+                    var actionTakenSelect = document.getElementById('actionTaken');
+                    var otherActionWrapper = document.getElementById('otherActionWrapper');
+
+                    function updateSymptoms() {
+                        var selected = Array.from(symptomCheckboxes).filter(function(cb) { return cb.checked; }).map(function(cb) {
+                            return cb.value === 'Other' && otherSymptomsInput.value ? otherSymptomsInput.value : cb.value;
+                        });
+                        symptomsInput.value = selected.join(', ');
+                    }
+
+                    symptomCheckboxes.forEach(function(cb) {
+                        cb.addEventListener('change', function() {
+                            otherSymptomsWrapper.style.display = document.getElementById('symptomOther').checked ? 'block' : 'none';
+                            updateSymptoms();
+                        });
+                    });
+                    if (otherSymptomsInput) otherSymptomsInput.addEventListener('input', updateSymptoms);
+
+                    function toggleOtherAction() {
+                        otherActionWrapper.style.display = actionTakenSelect.value === 'Other' ? 'block' : 'none';
+                    }
+                    actionTakenSelect.addEventListener('change', toggleOtherAction);
+                    toggleOtherAction();
+                });
+            </script>
+        </th:block>
+    </main>
+</body>
+</html>

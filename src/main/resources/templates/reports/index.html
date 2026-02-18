@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Reports</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">Reports</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <h2 class="mb-0">Reports</h2>
+            <p class="text-muted mb-0">View and analyze your food safety compliance data</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="fs-1 text-primary"><i class="bi bi-shield-check"></i></span>
+                            <div>
+                                <h5 class="card-title mb-1">Compliance Report</h5>
+                                <p class="card-text small text-muted mb-0">Overall compliance score and breakdown</p>
+                            </div>
+                        </div>
+                        <p class="mb-3" th:if="${complianceScore != null}">
+                            <span class="fs-4 fw-bold" th:text="${complianceScore + '%'}">0%</span> current score
+                        </p>
+                        <a th:href="@{/reports/compliance}" class="btn btn-outline-primary w-100">View Report</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="fs-1 text-success"><i class="bi bi-check2-square"></i></span>
+                            <div>
+                                <h5 class="card-title mb-1">Task Completion Report</h5>
+                                <p class="card-text small text-muted mb-0">Completion rates by task and period</p>
+                            </div>
+                        </div>
+                        <p class="mb-3" th:if="${taskCompletionRate != null}">
+                            <span class="fs-4 fw-bold" th:text="${taskCompletionRate + '%'}">0%</span> completion rate
+                        </p>
+                        <a th:href="@{/reports/tasks}" class="btn btn-outline-primary w-100">View Report</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="fs-1 text-info"><i class="bi bi-thermometer-half"></i></span>
+                            <div>
+                                <h5 class="card-title mb-1">Temperature Report</h5>
+                                <p class="card-text small text-muted mb-0">Temperature trends and alerts</p>
+                            </div>
+                        </div>
+                        <p class="mb-3 text-muted small">Equipment temperature analysis</p>
+                        <a th:href="@{/reports/temperature}" class="btn btn-outline-primary w-100">View Report</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <span class="fs-1 text-warning"><i class="bi bi-clipboard-check"></i></span>
+                            <div>
+                                <h5 class="card-title mb-1">Audit Report</h5>
+                                <p class="card-text small text-muted mb-0">Audit-ready summary for inspections</p>
+                            </div>
+                        </div>
+                        <p class="mb-3 text-muted small">Print-ready compliance summary</p>
+                        <a th:href="@{/reports/audit}" class="btn btn-outline-primary w-100">View Report</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

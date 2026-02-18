@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Customer Complaints</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">Customer Complaints</th:block>
+    <main layout:fragment="content">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+            <h2 class="mb-0">Customer Complaints</h2>
+            <a th:href="@{/food-safety/complaints/new}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>New Complaint
+            </a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i><span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div class="mb-3">
+            <a th:href="@{/food-safety/complaints}" class="btn btn-sm" th:classappend="${filter == null or filter == 'all'} ? 'btn-primary' : 'btn-outline-secondary'">All</a>
+            <a th:href="@{/food-safety/complaints(filter='unresolved')}" class="btn btn-sm" th:classappend="${filter == 'unresolved'} ? 'btn-primary' : 'btn-outline-secondary'">Unresolved</a>
+            <a th:href="@{/food-safety/complaints(filter='resolved')}" class="btn btn-sm" th:classappend="${filter == 'resolved'} ? 'btn-primary' : 'btn-outline-secondary'">Resolved</a>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Customer</th>
+                                <th>Type</th>
+                                <th>Date of Incident</th>
+                                <th>Concern</th>
+                                <th>Resolved</th>
+                                <th>Action Taken</th>
+                                <th>Recorded By</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="complaint : ${complaints}">
+                                <td><strong th:text="${complaint.customerName}">Customer</strong></td>
+                                <td><span class="badge bg-secondary" th:text="${complaint.complaintType}">Type</span></td>
+                                <td th:text="${complaint.dateOfIncident != null} ? ${#temporals.format(complaint.dateOfIncident, 'dd/MM/yyyy')} : '-'">-</td>
+                                <td><span th:text="${complaint.concern != null and #strings.length(complaint.concern) > 50 ? #strings.substring(complaint.concern, 0, 50) + '...' : (complaint.concern != null ? complaint.concern : '-')}">Concern</span></td>
+                                <td>
+                                    <span th:if="${complaint.resolved}" class="badge bg-success">Resolved</span>
+                                    <span th:unless="${complaint.resolved}" class="badge bg-warning text-dark">Unresolved</span>
+                                </td>
+                                <td><span th:text="${complaint.actionTaken != null and #strings.length(complaint.actionTaken) > 50 ? #strings.substring(complaint.actionTaken, 0, 50) + '...' : (complaint.actionTaken != null ? complaint.actionTaken : '-')}">-</span></td>
+                                <td th:text="${complaint.recordedBy}">-</td>
+                                <td class="text-end">
+                                    <form th:if="${!complaint.resolved}" th:action="@{/food-safety/complaints/{id}/resolve(id=${complaint.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-check-lg"></i> Resolve
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(complaints)}">
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    No complaints found. <a th:href="@{/food-safety/complaints/new}">Record your first complaint</a>.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

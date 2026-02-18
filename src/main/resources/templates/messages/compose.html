@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title th:text="${broadcast} ? 'Broadcast Message' : 'Compose Message'">Compose Message</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title" th:text="${broadcast} ? 'Broadcast Message' : 'Compose Message'">Compose Message</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/messages}" class="btn btn-link text-decoration-none p-0">
+                <i class="bi bi-arrow-left me-1"></i>Back to Inbox
+            </a>
+        </div>
+
+        <form th:action="@{/messages/send}" method="post" th:object="${message}">
+            <div class="card">
+                <div class="card-header">New Message</div>
+                <div class="card-body">
+                    <div class="mb-3" th:unless="${broadcast}">
+                        <label for="recipientId" class="form-label">Recipient</label>
+                        <select id="recipientId" name="recipientId" class="form-select" required>
+                            <option value="">Select recipient...</option>
+                            <option th:each="user : ${users}" th:value="${user.id}" th:text="${user.firstName + ' ' + user.lastName + ' (' + user.email + ')'}">User</option>
+                        </select>
+                    </div>
+                    <div class="mb-3" sec:authorize="hasRole('ADMIN')" th:if="${broadcast}">
+                        <div class="form-check">
+                            <input type="checkbox" id="sendToAll" name="sendToAll" class="form-check-input" th:checked="${broadcast}"/>
+                            <label for="sendToAll" class="form-check-label">Send to all staff</label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">Subject <span class="text-danger">*</span></label>
+                        <input type="text" id="subject" class="form-control" th:field="*{subject}" required placeholder="Message subject"/>
+                    </div>
+                    <div class="mb-3">
+                        <label for="content" class="form-label">Content <span class="text-danger">*</span></label>
+                        <textarea id="content" class="form-control" th:field="*{content}" rows="6" required placeholder="Type your message..."></textarea>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-send me-2"></i>Send
+                    </button>
+                    <a th:href="@{/messages}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

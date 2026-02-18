@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Messages</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">Messages</th:block>
+    <main layout:fragment="content">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+            <h2 class="mb-0">Inbox</h2>
+            <div class="d-flex gap-2">
+                <a th:href="@{/messages/broadcast}" class="btn btn-outline-primary" sec:authorize="hasRole('ADMIN')">
+                    <i class="bi bi-broadcast me-2"></i>Broadcast
+                </a>
+                <a th:href="@{/messages/compose}" class="btn btn-primary">
+                    <i class="bi bi-pencil-square me-2"></i>Compose
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item list-group-item-action" th:each="message : ${messages}">
+                        <div class="d-flex w-100 justify-content-between align-items-start" data-bs-toggle="collapse" th:attr="data-bs-target='#msg-' + ${message.id}">
+                            <div class="d-flex align-items-start gap-2 flex-grow-1">
+                                <span th:if="${!message.read}" class="badge bg-primary rounded-pill" style="width: 8px; height: 8px; margin-top: 6px;" title="Unread"></span>
+                                <span th:unless="${!message.read}" style="width: 8px; height: 8px; margin-top: 6px;"></span>
+                                <div>
+                                    <h6 class="mb-1" th:classappend="${!message.read} ? 'fw-bold' : ''" th:text="${message.subject}">Subject</h6>
+                                    <small class="text-muted" th:text="${message.sender != null} ? (message.sender.firstName + ' ' + message.sender.lastName) : 'System'">Sender</small>
+                                </div>
+                            </div>
+                            <small class="text-muted" th:text="${message.sentAt != null} ? ${#temporals.format(message.sentAt, 'dd/MM/yyyy HH:mm')} : '-'">-</small>
+                        </div>
+                        <div class="collapse mt-2" th:id="'msg-' + ${message.id}">
+                            <div class="p-2 bg-light rounded" th:utext="${message.content}">Message content</div>
+                            <form th:action="@{/messages/{id}/read(id=${message.id})}" method="post" class="mt-2" th:if="${!message.read}">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Mark as Read</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="list-group-item text-center text-muted py-4" th:if="${#lists.isEmpty(messages)}">
+                        No messages.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title th:text="${module?.id != null} ? 'Edit Training Module' : 'Create Training Module'">Create Training Module</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title" th:text="${module?.id != null} ? 'Edit Training Module' : 'Create Training Module'">Create Training Module</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/training}" class="btn btn-link text-decoration-none p-0">
+                <i class="bi bi-arrow-left me-1"></i>Back to Training
+            </a>
+        </div>
+
+        <form th:action="${module?.id != null} ? @{/training/{id}/edit(id=${module.id})} : @{/training/new}"
+              th:object="${module}" method="post" id="trainingForm">
+            <div class="card mb-4">
+                <div class="card-header">Module Details</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                            <input type="text" id="title" class="form-control" th:field="*{title}" required placeholder="Module title"/>
+                        </div>
+                        <div class="col-12">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea id="description" class="form-control" th:field="*{description}" rows="2" placeholder="Brief description..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label for="content" class="form-label">Content</label>
+                            <textarea id="content" class="form-control" th:field="*{content}" rows="10" placeholder="Training content..."></textarea>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="category" class="form-label">Category</label>
+                            <input type="text" id="category" class="form-control" th:field="*{category}" placeholder="e.g. Food Safety, Hygiene"/>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="passingScore" class="form-label">Passing Score (%)</label>
+                            <input type="number" id="passingScore" class="form-control" th:field="*{passingScore}" min="0" max="100" value="70" placeholder="70"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Quiz Questions</span>
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="addQuestion">
+                        <i class="bi bi-plus"></i> Add Question
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="questionsContainer">
+                        <div class="question-item card mb-3" th:each="question, iterStat : ${module.questions}" th:data-index="${iterStat.index}">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <strong>Question <span class="question-number" th:text="${iterStat.count}">1</span></strong>
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-question">Remove</button>
+                                </div>
+                                <div class="mb-2">
+                                    <input type="text" class="form-control question-text" name="questions[__index__].text" th:name="'questions[' + ${iterStat.index} + '].text'" th:value="${question.text}" placeholder="Question text" required/>
+                                </div>
+                                <div class="mb-2">
+                                    <input type="text" class="form-control question-options" name="questions[__index__].options" th:name="'questions[' + ${iterStat.index} + '].options'" th:value="${question.options}" placeholder="Options (comma-separated)"/>
+                                </div>
+                                <div>
+                                    <input type="text" class="form-control question-answer" name="questions[__index__].correctAnswer" th:name="'questions[' + ${iterStat.index} + '].correctAnswer'" th:value="${question.correctAnswer}" placeholder="Correct answer"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg me-2"></i><span th:text="${module?.id != null} ? 'Update Module' : 'Create Module'">Save</span>
+                </button>
+                <a th:href="@{/training}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </main>
+
+    <th:block layout:fragment="scripts">
+        <script th:inline="javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                var container = document.getElementById('questionsContainer');
+                var addBtn = document.getElementById('addQuestion');
+                var index = container.querySelectorAll('.question-item').length;
+
+                addBtn.addEventListener('click', function() {
+                    var html = '<div class="question-item card mb-3" data-index="' + index + '">' +
+                        '<div class="card-body">' +
+                        '<div class="d-flex justify-content-between align-items-start mb-2">' +
+                        '<strong>Question <span class="question-number">' + (index + 1) + '</span></strong>' +
+                        '<button type="button" class="btn btn-sm btn-outline-danger remove-question">Remove</button>' +
+                        '</div>' +
+                        '<div class="mb-2"><input type="text" class="form-control question-text" name="questions[' + index + '].text" placeholder="Question text" required/></div>' +
+                        '<div class="mb-2"><input type="text" class="form-control question-options" name="questions[' + index + '].options" placeholder="Options (comma-separated)"/></div>' +
+                        '<div><input type="text" class="form-control question-answer" name="questions[' + index + '].correctAnswer" placeholder="Correct answer"/></div>' +
+                        '</div></div>';
+                    container.insertAdjacentHTML('beforeend', html);
+                    index++;
+                });
+
+                container.addEventListener('click', function(e) {
+                    if (e.target.classList.contains('remove-question')) {
+                        e.target.closest('.question-item').remove();
+                    }
+                });
+            });
+        </script>
+    </th:block>
+</body>
+</html>

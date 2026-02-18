@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title th:text="${equipment.name}">Equipment Detail</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title" th:text="${equipment.name}">Equipment Detail</th:block>
+    <main layout:fragment="content">
+        <div class="mb-4">
+            <a th:href="@{/equipment}" class="btn btn-link text-decoration-none p-0">
+                <i class="bi bi-arrow-left me-1"></i>Back to Equipment
+            </a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-lg-4">
+                <div class="card">
+                    <div class="card-header">Equipment Information</div>
+                    <div class="card-body">
+                        <dl class="mb-0">
+                            <dt class="text-muted small">Name</dt>
+                            <dd th:text="${equipment.name}">-</dd>
+                            <dt class="text-muted small">Type</dt>
+                            <dd><span class="badge bg-secondary" th:text="${equipment.type}">-</span></dd>
+                            <dt class="text-muted small">Brand</dt>
+                            <dd th:text="${equipment.brand ?: '-'}">-</dd>
+                            <dt class="text-muted small">Model</dt>
+                            <dd th:text="${equipment.model ?: '-'}">-</dd>
+                            <dt class="text-muted small">Serial Number</dt>
+                            <dd th:text="${equipment.serialNumber ?: '-'}">-</dd>
+                            <dt class="text-muted small">Location</dt>
+                            <dd th:text="${equipment.location ?: '-'}">-</dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">Temperature Range</div>
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="text-muted small">Range:</span>
+                            <span th:if="${equipment.minTemp != null and equipment.maxTemp != null}"
+                                  th:text="${equipment.minTemp + '°C - ' + equipment.maxTemp + '°C'}">0°C - 5°C</span>
+                            <span th:unless="${equipment.minTemp != null and equipment.maxTemp != null}" class="text-muted">Not set</span>
+                        </div>
+                        <div class="progress" style="height: 20px;" th:if="${equipment.minTemp != null and equipment.maxTemp != null}">
+                            <div class="progress-bar bg-success" role="progressbar" id="tempGauge"
+                                 th:attr="data-min=${equipment.minTemp}, data-max=${equipment.maxTemp}, data-temperature=${equipment.lastTemperature}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">Record Temperature</div>
+                    <div class="card-body">
+                        <form th:action="@{/equipment/{id}/reading(id=${equipment.id})}" method="post">
+                            <div class="mb-3">
+                                <label for="temperature" class="form-label">Temperature (°C)</label>
+                                <input type="number" id="temperature" name="temperature" class="form-control" step="0.1" required
+                                       th:attr="data-temperature='', data-min=${equipment.minTemp}, data-max=${equipment.maxTemp}"
+                                       th:placeholder="${equipment.minTemp != null and equipment.maxTemp != null} ? (equipment.minTemp + ' - ' + equipment.maxTemp) : 'Enter temperature'"/>
+                            </div>
+                            <div class="mb-3">
+                                <label for="notes" class="form-label">Notes</label>
+                                <textarea id="notes" name="notes" class="form-control" rows="2" placeholder="Optional notes..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-plus-circle me-2"></i>Submit Reading
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-8">
+                <div class="card">
+                    <div class="card-header">Temperature Chart</div>
+                    <div class="card-body">
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="tempChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-header">Recent Readings</div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Temperature</th>
+                                        <th>Status</th>
+                                        <th>Recorded By</th>
+                                        <th>Date/Time</th>
+                                        <th>Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="reading : ${readings}">
+                                        <td><strong th:text="${reading.temperature + '°C'}">--°C</strong></td>
+                                        <td>
+                                            <span class="badge" th:classappend="${reading.inRange} ? 'bg-success' : 'bg-danger'"
+                                                  th:text="${reading.inRange} ? 'In Range' : 'Out of Range'">In Range</span>
+                                        </td>
+                                        <td th:text="${reading.recordedBy != null} ? (reading.recordedBy.firstName + ' ' + reading.recordedBy.lastName) : '-'">-</td>
+                                        <td th:text="${reading.recordedAt != null} ? ${#temporals.format(reading.recordedAt, 'dd/MM/yyyy HH:mm')} : '-'">-</td>
+                                        <td th:text="${reading.notes ?: '-'}">-</td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(readings)}">
+                                        <td colspan="5" class="text-center text-muted py-4">No readings yet. Record a temperature above.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <th:block layout:fragment="scripts">
+        <script th:inline="javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                var gauge = document.getElementById('tempGauge');
+                if (gauge) {
+                    var min = parseFloat(gauge.dataset.min), max = parseFloat(gauge.dataset.max), temp = parseFloat(gauge.dataset.temperature);
+                    if (!isNaN(min) && !isNaN(max) && !isNaN(temp) && max !== min) {
+                        var pct = Math.min(100, Math.max(0, ((temp - min) / (max - min)) * 100));
+                        gauge.style.width = pct + '%';
+                        gauge.classList.toggle('bg-success', temp >= min && temp <= max);
+                        gauge.classList.toggle('bg-danger', temp < min || temp > max);
+                    }
+                }
+                var readings = /*[[${readings}]]*/ [];
+                var labels = readings.map(function(r) {
+                    return r.recordedAt ? new Date(r.recordedAt).toLocaleString() : '';
+                }).slice(-20);
+                var data = readings.map(function(r) { return r.temperature; }).slice(-20);
+
+                if (typeof Chart !== 'undefined' && readings.length > 0) {
+                    new Chart(document.getElementById('tempChart').getContext('2d'), {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Temperature (°C)',
+                                data: data,
+                                borderColor: 'rgba(37, 99, 235, 1)',
+                                backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                                fill: true,
+                                tension: 0.3
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: { beginAtZero: false }
+                            },
+                            plugins: {
+                                legend: { display: false }
+                            }
+                        }
+                    });
+                }
+            });
+        </script>
+    </th:block>
+</body>
+</html>

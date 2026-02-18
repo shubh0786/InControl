@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>InControl - Digital Food Safety Management Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0}
+        :root{
+            --bg:#050508;--bg2:#0b0d14;--bg3:#10131c;--bg4:#181c2a;--bg5:#222738;
+            --border:rgba(255,255,255,.06);--border2:rgba(255,255,255,.1);
+            --text:#94a3b8;--text2:#cbd5e1;--white:#f1f5f9;
+            --accent:#7c3aed;--accent2:#a78bfa;--accent3:#c4b5fd;
+            --blue:#3b82f6;--blue2:#60a5fa;
+            --cyan:#06b6d4;--cyan2:#22d3ee;
+            --green:#10b981;--green2:#34d399;
+            --amber:#f59e0b;--rose:#f43f5e;
+            --glow-accent:rgba(124,58,237,.35);--glow-blue:rgba(59,130,246,.25);
+            --glow-cyan:rgba(6,182,212,.2);--glow-green:rgba(16,185,129,.2);
+        }
+        html{scroll-behavior:smooth}
+        body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+        /* === BACKGROUND EFFECTS === */
+        .bg-noise{position:fixed;inset:0;z-index:0;opacity:.03;pointer-events:none;
+            background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+        .bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;
+            background-image:linear-gradient(rgba(124,58,237,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,237,.04) 1px,transparent 1px);
+            background-size:80px 80px;
+            mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,black 40%,transparent 100%);
+            -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,black 40%,transparent 100%);
+        }
+        .orb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0}
+        .orb-1{width:700px;height:700px;top:-15%;right:-10%;background:var(--glow-accent);animation:orbFloat 12s ease-in-out infinite}
+        .orb-2{width:500px;height:500px;bottom:-10%;left:-8%;background:var(--glow-cyan);animation:orbFloat 15s ease-in-out infinite reverse}
+        .orb-3{width:400px;height:400px;top:40%;left:30%;background:var(--glow-blue);opacity:.3;animation:orbFloat 18s ease-in-out infinite 3s}
+        @keyframes orbFloat{0%,100%{transform:translate(0,0)}33%{transform:translate(20px,-30px)}66%{transform:translate(-15px,20px)}}
+
+        /* === NAV === */
+        .nav-wrap{position:fixed;top:0;left:0;right:0;z-index:1000;transition:all .35s}
+        .nav-wrap.scrolled{background:rgba(5,5,8,.8);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border-bottom:1px solid var(--border)}
+        .nav-inner{max-width:1200px;margin:0 auto;padding:1.1rem 2rem;display:flex;align-items:center;justify-content:space-between}
+        .nav-brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--white);font-weight:800;font-size:1.3rem;letter-spacing:-.02em}
+        .nav-brand i{font-size:1.5rem;color:var(--accent2);filter:drop-shadow(0 0 10px var(--glow-accent))}
+        .nav-center{display:flex;gap:2.5rem;list-style:none}
+        .nav-center a{color:var(--text);text-decoration:none;font-size:.875rem;font-weight:500;transition:color .2s;position:relative}
+        .nav-center a:hover{color:var(--white)}
+        .nav-center a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--accent2);transition:width .25s}
+        .nav-center a:hover::after{width:100%}
+        .nav-right{display:flex;align-items:center;gap:.75rem}
+        .btn-ghost{padding:.5rem 1.1rem;border:1px solid var(--border2);border-radius:8px;background:transparent;color:var(--text2);font-weight:500;text-decoration:none;font-size:.875rem;transition:all .2s}
+        .btn-ghost:hover{border-color:var(--accent2);color:var(--white);background:rgba(124,58,237,.08)}
+        .btn-glow{padding:.5rem 1.3rem;border:none;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--blue));color:#fff;font-weight:600;text-decoration:none;font-size:.875rem;transition:all .25s;box-shadow:0 0 20px var(--glow-accent),0 0 40px rgba(59,130,246,.15)}
+        .btn-glow:hover{transform:translateY(-1px);box-shadow:0 0 30px var(--glow-accent),0 0 60px rgba(59,130,246,.2);color:#fff}
+
+        /* === HERO === */
+        .hero{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;padding:7rem 0 5rem}
+        .hero-container{max-width:1200px;margin:0 auto;padding:0 2rem}
+        .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+        .hero-tag{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem 1rem .35rem .6rem;background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.2);border-radius:9999px;font-size:.78rem;color:var(--accent3);margin-bottom:1.75rem}
+        .hero-tag .pulse-dot{width:8px;height:8px;background:var(--green2);border-radius:50%;box-shadow:0 0 8px var(--glow-green);animation:pulseDot 2s ease-in-out infinite}
+        @keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+        .hero h1{font-size:clamp(2.5rem,5.5vw,4.2rem);font-weight:900;line-height:1.08;letter-spacing:-.045em;color:var(--white);margin-bottom:1.5rem}
+        .hero .grad{background:linear-gradient(135deg,var(--accent2) 0%,var(--cyan2) 40%,var(--green2) 80%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .hero-p{font-size:1.1rem;line-height:1.75;color:var(--text);max-width:480px;margin-bottom:2.5rem}
+        .hero-btns{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:3rem}
+        .btn-hero{padding:.9rem 2.2rem;border-radius:12px;font-weight:600;font-size:1rem;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;transition:all .25s}
+        .btn-hero-fill{background:linear-gradient(135deg,var(--accent),var(--blue));color:#fff;border:none;box-shadow:0 4px 25px var(--glow-accent),inset 0 1px 0 rgba(255,255,255,.15)}
+        .btn-hero-fill:hover{transform:translateY(-2px);box-shadow:0 8px 40px var(--glow-accent);color:#fff}
+        .btn-hero-outline{background:rgba(255,255,255,.03);color:var(--text2);border:1px solid var(--border2);backdrop-filter:blur(8px)}
+        .btn-hero-outline:hover{border-color:var(--accent2);color:var(--white);background:rgba(255,255,255,.06)}
+        .hero-metrics{display:flex;gap:2.5rem;padding-top:2rem;border-top:1px solid var(--border)}
+        .metric-val{font-size:1.8rem;font-weight:800;color:var(--white);letter-spacing:-.02em}
+        .metric-lbl{font-size:.72rem;color:var(--text);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-top:.15rem}
+
+        /* Hero Dashboard Mockup */
+        .mockup-wrap{position:relative}
+        .mockup-glow{position:absolute;inset:-40px;background:radial-gradient(ellipse at center,var(--glow-accent) 0%,transparent 70%);opacity:.4;filter:blur(40px);pointer-events:none}
+        .mockup{position:relative;background:var(--bg3);border:1px solid var(--border2);border-radius:16px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.05)}
+        .mockup-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--bg2);border-bottom:1px solid var(--border)}
+        .dot{width:10px;height:10px;border-radius:50%}
+        .dot-r{background:#ff5f57}.dot-y{background:#febc2e}.dot-g{background:#28c840}
+        .mockup-url{margin-left:12px;padding:4px 12px;background:var(--bg4);border-radius:6px;font-size:.7rem;color:var(--text);flex:1;max-width:200px}
+        .mockup-body{padding:20px;display:grid;grid-template-columns:140px 1fr;gap:16px;min-height:340px}
+        .mock-sidebar{background:var(--bg2);border-radius:10px;padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+        .mock-nav-item{padding:7px 10px;border-radius:6px;font-size:.65rem;color:var(--text);display:flex;align-items:center;gap:6px;transition:all .15s}
+        .mock-nav-item.active{background:rgba(124,58,237,.15);color:var(--accent2)}
+        .mock-nav-item i{font-size:.75rem;width:16px;text-align:center}
+        .mock-main{display:flex;flex-direction:column;gap:12px}
+        .mock-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+        .mock-kpi{background:var(--bg4);border:1px solid var(--border);border-radius:10px;padding:12px;position:relative;overflow:hidden}
+        .mock-kpi::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:0 2px 2px 0}
+        .mock-kpi:nth-child(1)::before{background:var(--green2)}
+        .mock-kpi:nth-child(2)::before{background:var(--amber)}
+        .mock-kpi:nth-child(3)::before{background:var(--rose)}
+        .mock-kpi:nth-child(4)::before{background:var(--blue2)}
+        .mock-kpi-label{font-size:.55rem;color:var(--text);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+        .mock-kpi-val{font-size:1.1rem;font-weight:800;color:var(--white)}
+        .mock-chart{background:var(--bg4);border:1px solid var(--border);border-radius:10px;padding:14px;flex:1;display:flex;flex-direction:column}
+        .mock-chart-title{font-size:.6rem;color:var(--text);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+        .mock-bars{display:flex;align-items:flex-end;gap:6px;flex:1;padding-top:8px}
+        .mock-bar{flex:1;border-radius:4px 4px 0 0;min-height:8px;transition:height 1s cubic-bezier(.4,0,.2,1)}
+        .mock-table{background:var(--bg4);border:1px solid var(--border);border-radius:10px;padding:10px 14px}
+        .mock-table-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:.6rem}
+        .mock-table-row:last-child{border:none}
+        .mock-table-row .name{color:var(--text2);font-weight:500}
+        .mock-table-row .badge-sm{padding:2px 8px;border-radius:9999px;font-size:.5rem;font-weight:700}
+        .badge-green{background:rgba(16,185,129,.15);color:var(--green2)}
+        .badge-amber{background:rgba(245,158,11,.15);color:var(--amber)}
+        .badge-rose{background:rgba(244,63,94,.15);color:var(--rose)}
+
+        /* === LOGOS BAR === */
+        .logos-section{position:relative;z-index:1;padding:4rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+        .logos-inner{max-width:1200px;margin:0 auto;padding:0 2rem;text-align:center}
+        .logos-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text);font-weight:600;margin-bottom:2rem}
+        .logos-row{display:flex;justify-content:center;align-items:center;gap:3rem;flex-wrap:wrap;opacity:.4}
+        .logo-item{font-size:1.1rem;font-weight:700;color:var(--text2);letter-spacing:.02em}
+
+        /* === FEATURES === */
+        .features{position:relative;z-index:1;padding:7rem 0}
+        .sec-inner{max-width:1200px;margin:0 auto;padding:0 2rem}
+        .sec-head{text-align:center;margin-bottom:4rem}
+        .sec-title{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:800;color:var(--white);letter-spacing:-.03em;margin-bottom:.75rem}
+        .sec-sub{font-size:1.05rem;color:var(--text);max-width:520px;margin:0 auto}
+        .feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem}
+        .feat-card{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:16px;padding:1.75rem;transition:all .3s;position:relative;overflow:hidden}
+        .feat-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at top left,rgba(124,58,237,.06),transparent 60%);opacity:0;transition:opacity .3s}
+        .feat-card:hover{border-color:var(--border2);transform:translateY(-4px);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+        .feat-card:hover::before{opacity:1}
+        .feat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:1.1rem;position:relative;z-index:1}
+        .fi-purple{background:rgba(124,58,237,.12);color:var(--accent2)}
+        .fi-blue{background:rgba(59,130,246,.12);color:var(--blue2)}
+        .fi-cyan{background:rgba(6,182,212,.12);color:var(--cyan2)}
+        .fi-green{background:rgba(16,185,129,.12);color:var(--green2)}
+        .fi-amber{background:rgba(245,158,11,.12);color:var(--amber)}
+        .fi-rose{background:rgba(244,63,94,.12);color:var(--rose)}
+        .feat-card h5{font-size:1rem;font-weight:700;color:var(--white);margin-bottom:.4rem;position:relative;z-index:1}
+        .feat-card p{font-size:.85rem;color:var(--text);line-height:1.6;position:relative;z-index:1;margin:0}
+
+        /* === HOW IT WORKS === */
+        .how{position:relative;z-index:1;padding:7rem 0;background:linear-gradient(180deg,transparent,rgba(124,58,237,.02),transparent)}
+        .steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;position:relative}
+        .steps-grid::before{content:'';position:absolute;top:32px;left:10%;right:10%;height:2px;background:linear-gradient(90deg,transparent,var(--accent),var(--blue),var(--cyan),transparent);opacity:.2}
+        .step{text-align:center;position:relative;z-index:1}
+        .step-num{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--blue));color:#fff;font-weight:800;font-size:1.2rem;display:inline-flex;align-items:center;justify-content:center;margin-bottom:1.25rem;box-shadow:0 0 30px var(--glow-accent)}
+        .step h5{color:var(--white);font-weight:700;font-size:1rem;margin-bottom:.4rem}
+        .step p{color:var(--text);font-size:.85rem;max-width:200px;margin:0 auto}
+
+        /* === INDUSTRIES === */
+        .industries{position:relative;z-index:1;padding:7rem 0}
+        .chip-wrap{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center}
+        .chip{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1.2rem;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:9999px;color:var(--text2);font-size:.85rem;font-weight:500;transition:all .2s;cursor:default}
+        .chip:hover{border-color:var(--accent2);color:var(--white);background:rgba(124,58,237,.06);transform:translateY(-2px)}
+        .chip i{color:var(--accent2);font-size:.85rem}
+
+        /* === PRICING === */
+        .pricing{position:relative;z-index:1;padding:7rem 0;background:linear-gradient(180deg,transparent,rgba(124,58,237,.02),transparent)}
+        .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;max-width:1000px;margin:0 auto}
+        .p-card{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:20px;padding:2.5rem 2rem;text-align:center;transition:all .3s;position:relative}
+        .p-card:hover{border-color:var(--border2);transform:translateY(-4px);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+        .p-card.pop{border-color:var(--accent);background:rgba(124,58,237,.05);box-shadow:0 0 50px var(--glow-accent),0 20px 50px rgba(0,0,0,.3)}
+        .pop-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);padding:.3rem 1.2rem;background:linear-gradient(135deg,var(--accent),var(--blue));color:#fff;font-size:.7rem;font-weight:700;border-radius:9999px;text-transform:uppercase;letter-spacing:.05em;box-shadow:0 0 20px var(--glow-accent)}
+        .p-card h4{color:var(--white);font-weight:700;font-size:1.1rem;margin-bottom:.3rem}
+        .p-card .p-desc{color:var(--text);font-size:.8rem;margin-bottom:1.5rem}
+        .p-price{font-size:3rem;font-weight:900;color:var(--white);letter-spacing:-.03em;margin-bottom:.25rem}
+        .p-price span{font-size:.95rem;font-weight:400;color:var(--text)}
+        .p-list{list-style:none;padding:0;margin:1.75rem 0;text-align:left}
+        .p-list li{padding:.45rem 0;font-size:.875rem;color:var(--text2);display:flex;align-items:center;gap:.6rem}
+        .p-list li i{color:var(--green2);font-size:.75rem;flex-shrink:0}
+        .btn-p{display:block;width:100%;padding:.8rem;border-radius:10px;font-weight:600;font-size:.9rem;text-decoration:none;transition:all .2s;text-align:center}
+        .btn-p-fill{background:linear-gradient(135deg,var(--accent),var(--blue));color:#fff;border:none;box-shadow:0 0 20px var(--glow-accent)}
+        .btn-p-fill:hover{transform:translateY(-1px);box-shadow:0 0 30px var(--glow-accent);color:#fff}
+        .btn-p-out{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+        .btn-p-out:hover{border-color:var(--accent2);color:var(--white)}
+
+        /* === TESTIMONIALS === */
+        .testimonials{position:relative;z-index:1;padding:7rem 0}
+        .test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+        .t-card{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:16px;padding:2rem;transition:all .3s}
+        .t-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+        .t-stars{color:var(--amber);font-size:.85rem;margin-bottom:1rem;display:flex;gap:2px}
+        .t-card blockquote{font-size:.9rem;color:var(--text2);line-height:1.7;font-style:italic;margin:0 0 1.25rem;border:none;padding:0}
+        .t-name{font-weight:700;color:var(--white);font-size:.875rem}
+        .t-role{color:var(--text);font-size:.78rem}
+
+        /* === BIG FEATURE SHOWCASE === */
+        .showcase{position:relative;z-index:1;padding:7rem 0;overflow:hidden}
+        .showcase::before{content:'';position:absolute;top:50%;left:50%;width:800px;height:800px;transform:translate(-50%,-50%);background:radial-gradient(circle,var(--glow-accent) 0%,transparent 60%);opacity:.15;pointer-events:none}
+        .show-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+        .show-content h3{font-size:1.8rem;font-weight:800;color:var(--white);letter-spacing:-.02em;margin-bottom:1rem}
+        .show-content p{color:var(--text);line-height:1.7;margin-bottom:1.5rem}
+        .show-checks{list-style:none;padding:0;display:flex;flex-direction:column;gap:.6rem}
+        .show-checks li{display:flex;align-items:center;gap:.6rem;color:var(--text2);font-size:.9rem}
+        .show-checks li i{color:var(--green2);font-size:.85rem}
+        .show-visual{position:relative}
+        .show-card{background:var(--bg3);border:1px solid var(--border2);border-radius:16px;padding:2rem;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+        .show-card-header{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem}
+        .show-card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+        .show-card-title{font-weight:700;color:var(--white);font-size:1rem}
+        .temp-display{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+        .temp-item{background:var(--bg4);border:1px solid var(--border);border-radius:12px;padding:1rem;text-align:center}
+        .temp-item .temp-name{font-size:.7rem;color:var(--text);margin-bottom:.4rem}
+        .temp-item .temp-val{font-size:1.5rem;font-weight:800}
+        .temp-item .temp-status{font-size:.65rem;margin-top:.3rem;font-weight:600}
+        .temp-ok .temp-val{color:var(--green2)}
+        .temp-ok .temp-status{color:var(--green2)}
+        .temp-warn .temp-val{color:var(--amber)}
+        .temp-warn .temp-status{color:var(--amber)}
+        .temp-alert .temp-val{color:var(--rose)}
+        .temp-alert .temp-status{color:var(--rose)}
+
+        /* === CTA === */
+        .cta{position:relative;z-index:1;padding:7rem 0;text-align:center;overflow:hidden}
+        .cta::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 50%,var(--glow-accent),transparent);opacity:.2;pointer-events:none}
+        .cta h2{font-size:clamp(2rem,4vw,3rem);font-weight:900;color:var(--white);letter-spacing:-.03em;margin-bottom:1rem;position:relative;z-index:1}
+        .cta>*{position:relative;z-index:1}
+        .cta p{color:var(--text);font-size:1.1rem;margin-bottom:2.5rem}
+        .cta-trust{margin-top:1.5rem;font-size:.82rem;color:var(--text);display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap}
+        .cta-trust span{display:flex;align-items:center;gap:.35rem}
+        .cta-trust i{color:var(--green2)}
+
+        /* === FOOTER === */
+        .footer{position:relative;z-index:1;padding:4rem 0 2rem;border-top:1px solid var(--border)}
+        .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:2rem;max-width:1200px;margin:0 auto;padding:0 2rem}
+        .f-brand{font-weight:800;font-size:1.15rem;color:var(--white);margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+        .f-brand i{color:var(--accent2)}
+        .f-desc{color:var(--text);font-size:.82rem;max-width:260px;line-height:1.6}
+        .f-heading{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text);margin-bottom:.75rem}
+        .f-links{list-style:none;padding:0}
+        .f-links li{margin-bottom:.4rem}
+        .f-links a{color:var(--text);text-decoration:none;font-size:.82rem;transition:color .2s}
+        .f-links a:hover{color:var(--white)}
+        .f-bottom{max-width:1200px;margin:2.5rem auto 0;padding:1.5rem 2rem 0;border-top:1px solid var(--border);text-align:center;color:rgba(148,163,184,.4);font-size:.75rem}
+
+        /* === RESPONSIVE === */
+        @media(max-width:1024px){
+            .hero-grid{grid-template-columns:1fr;gap:3rem}
+            .mockup-wrap{display:none}
+            .feat-grid{grid-template-columns:repeat(2,1fr)}
+            .steps-grid{grid-template-columns:repeat(2,1fr)}
+            .steps-grid::before{display:none}
+            .price-grid{grid-template-columns:1fr}
+            .test-grid{grid-template-columns:1fr}
+            .show-grid{grid-template-columns:1fr;gap:2rem}
+            .footer-grid{grid-template-columns:1fr 1fr}
+        }
+        @media(max-width:768px){
+            .nav-center{display:none}
+            .feat-grid{grid-template-columns:1fr}
+            .steps-grid{grid-template-columns:1fr}
+            .hero-metrics{flex-direction:column;gap:1rem}
+            .hero-btns{flex-direction:column}
+            .btn-hero{text-align:center;justify-content:center}
+            .footer-grid{grid-template-columns:1fr}
+        }
+
+        /* === SCROLL ANIMATIONS === */
+        .reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+        .reveal.visible{opacity:1;transform:translateY(0)}
+        .reveal-delay-1{transition-delay:.1s}
+        .reveal-delay-2{transition-delay:.2s}
+        .reveal-delay-3{transition-delay:.3s}
+    </style>
+</head>
+<body>
+
+<div class="bg-noise"></div>
+<div class="bg-grid"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- NAV -->
+<nav class="nav-wrap" id="mainNav">
+    <div class="nav-inner">
+        <a class="nav-brand" href="/landing"><i class="bi bi-shield-check"></i> InControl</a>
+        <ul class="nav-center">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how">How It Works</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#testimonials">Testimonials</a></li>
+        </ul>
+        <div class="nav-right">
+            <a th:href="@{/login}" class="btn-ghost">Log In</a>
+            <a th:href="@{/register}" class="btn-glow">Get Started Free</a>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-container">
+        <div class="hero-grid">
+            <div>
+                <div class="hero-tag"><span class="pulse-dot"></span> Trusted by 5,000+ food businesses worldwide</div>
+                <h1>Kitchen Food Safety.<br/><span class="grad">Without the Hassle.</span></h1>
+                <p class="hero-p">Go paperless, stay audit-ready, monitor temperatures in real-time, and keep your entire team accountable with PIN signing &mdash; all from one platform.</p>
+                <div class="hero-btns">
+                    <a th:href="@{/register}" class="btn-hero btn-hero-fill"><i class="bi bi-rocket-takeoff"></i> Start Free Trial</a>
+                    <a href="#features" class="btn-hero btn-hero-outline"><i class="bi bi-play-circle"></i> See How It Works</a>
+                </div>
+                <div class="hero-metrics">
+                    <div><div class="metric-val">5,000+</div><div class="metric-lbl">Organizations</div></div>
+                    <div><div class="metric-val">10M+</div><div class="metric-lbl">Forms Completed</div></div>
+                    <div><div class="metric-val">98%</div><div class="metric-lbl">Satisfaction Rate</div></div>
+                </div>
+            </div>
+            <div class="mockup-wrap">
+                <div class="mockup-glow"></div>
+                <div class="mockup">
+                    <div class="mockup-bar">
+                        <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+                        <div class="mockup-url">app.incontrol.com/dashboard</div>
+                    </div>
+                    <div class="mockup-body">
+                        <div class="mock-sidebar">
+                            <div class="mock-nav-item active"><i class="bi bi-grid"></i> Dashboard</div>
+                            <div class="mock-nav-item"><i class="bi bi-check2-square"></i> Tasks</div>
+                            <div class="mock-nav-item"><i class="bi bi-file-text"></i> Forms</div>
+                            <div class="mock-nav-item"><i class="bi bi-thermometer"></i> Temps</div>
+                            <div class="mock-nav-item"><i class="bi bi-truck"></i> Suppliers</div>
+                            <div class="mock-nav-item"><i class="bi bi-bar-chart"></i> Reports</div>
+                            <div class="mock-nav-item"><i class="bi bi-mortarboard"></i> Training</div>
+                        </div>
+                        <div class="mock-main">
+                            <div class="mock-cards">
+                                <div class="mock-kpi"><div class="mock-kpi-label">Tasks Done</div><div class="mock-kpi-val">24/28</div></div>
+                                <div class="mock-kpi"><div class="mock-kpi-label">Pending</div><div class="mock-kpi-val">4</div></div>
+                                <div class="mock-kpi"><div class="mock-kpi-label">Alerts</div><div class="mock-kpi-val">1</div></div>
+                                <div class="mock-kpi"><div class="mock-kpi-label">Score</div><div class="mock-kpi-val">96%</div></div>
+                            </div>
+                            <div class="mock-chart">
+                                <div class="mock-chart-title">Weekly Compliance</div>
+                                <div class="mock-bars" id="mockBars">
+                                    <div class="mock-bar" data-h="45" style="height:0;background:var(--accent)"></div>
+                                    <div class="mock-bar" data-h="68" style="height:0;background:var(--accent2)"></div>
+                                    <div class="mock-bar" data-h="52" style="height:0;background:var(--blue)"></div>
+                                    <div class="mock-bar" data-h="85" style="height:0;background:var(--blue2)"></div>
+                                    <div class="mock-bar" data-h="60" style="height:0;background:var(--cyan)"></div>
+                                    <div class="mock-bar" data-h="92" style="height:0;background:var(--cyan2)"></div>
+                                    <div class="mock-bar" data-h="78" style="height:0;background:var(--green2)"></div>
+                                </div>
+                            </div>
+                            <div class="mock-table">
+                                <div class="mock-table-row"><span class="name">Check Fridge Temps</span><span class="badge-sm badge-green">Done</span></div>
+                                <div class="mock-table-row"><span class="name">Clean Surfaces</span><span class="badge-sm badge-green">Done</span></div>
+                                <div class="mock-table-row"><span class="name">Inspect Delivery</span><span class="badge-sm badge-amber">Pending</span></div>
+                                <div class="mock-table-row"><span class="name">Deep Clean Fryers</span><span class="badge-sm badge-rose">Overdue</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- LOGOS -->
+<section class="logos-section">
+    <div class="logos-inner">
+        <div class="logos-label">Trusted by leading food &amp; hospitality brands</div>
+        <div class="logos-row">
+            <span class="logo-item">Riverside Bistro</span>
+            <span class="logo-item">Fresh Catering Co</span>
+            <span class="logo-item">Little Stars</span>
+            <span class="logo-item">Urban Kitchen</span>
+            <span class="logo-item">Coastal Cafe</span>
+            <span class="logo-item">Metro Hotels</span>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="features">
+    <div class="sec-inner">
+        <div class="sec-head reveal">
+            <h2 class="sec-title">Everything You Need for<br/>Food Safety Compliance</h2>
+            <p class="sec-sub">Powerful tools designed by hospitality people, for hospitality people.</p>
+        </div>
+        <div class="feat-grid">
+            <div class="feat-card reveal"><div class="feat-icon fi-purple"><i class="bi bi-check2-square"></i></div><h5>Task Management</h5><p>Schedule daily, weekly, and monthly tasks with automatic reminders, escalations, and colour-coded status tracking.</p></div>
+            <div class="feat-card reveal reveal-delay-1"><div class="feat-icon fi-cyan"><i class="bi bi-file-earmark-text"></i></div><h5>Custom Form Builder</h5><p>Drag-and-drop builder with 12+ field types. Create any checklist, inspection form, or delivery log in minutes.</p></div>
+            <div class="feat-card reveal reveal-delay-2"><div class="feat-icon fi-green"><i class="bi bi-thermometer-half"></i></div><h5>Temperature Monitoring</h5><p>Real-time fridge and freezer monitoring with instant out-of-range alerts. Never lose stock to mechanical failure again.</p></div>
+            <div class="feat-card reveal reveal-delay-3"><div class="feat-icon fi-amber"><i class="bi bi-clipboard-data"></i></div><h5>Audit-Ready Reports</h5><p>Generate compliance reports in seconds. Give auditors and verifiers their own login for seamless remote verification.</p></div>
+            <div class="feat-card reveal"><div class="feat-icon fi-rose"><i class="bi bi-mortarboard"></i></div><h5>Staff Training</h5><p>Interactive training modules with quizzes and scoring. Track completion rates and assign follow-up training automatically.</p></div>
+            <div class="feat-card reveal reveal-delay-1"><div class="feat-icon fi-blue"><i class="bi bi-gear-wide-connected"></i></div><h5>Equipment Management</h5><p>Track every piece of kitchen equipment, maintenance schedules, serial numbers, and service history in one place.</p></div>
+            <div class="feat-card reveal reveal-delay-2"><div class="feat-icon fi-purple"><i class="bi bi-truck"></i></div><h5>Supplier Management</h5><p>Manage suppliers, track deliveries, run inward goods checklists, and store certifications digitally.</p></div>
+            <div class="feat-card reveal reveal-delay-3"><div class="feat-icon fi-green"><i class="bi bi-chat-square-dots"></i></div><h5>Live Messaging</h5><p>Real-time team communication, announcements, and push notifications. Keep everyone informed without leaving the app.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- SHOWCASE: Temperature Monitoring -->
+<section class="showcase">
+    <div class="sec-inner">
+        <div class="show-grid">
+            <div class="show-content reveal">
+                <h3>24/7 Temperature Monitoring That Never Sleeps</h3>
+                <p>Automatically track fridge and freezer temperatures around the clock. Get instant alerts when readings go out of range, so you can act before stock is lost.</p>
+                <ul class="show-checks">
+                    <li><i class="bi bi-check-circle-fill"></i> Real-time temperature dashboards</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Instant out-of-range alerts</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Historical charts and trend analysis</li>
+                    <li><i class="bi bi-check-circle-fill"></i> API-ready for wireless sensors</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Audit-ready temperature logs</li>
+                </ul>
+            </div>
+            <div class="show-visual reveal reveal-delay-2">
+                <div class="show-card">
+                    <div class="show-card-header">
+                        <div class="show-card-icon fi-cyan"><i class="bi bi-thermometer-half"></i></div>
+                        <div class="show-card-title">Temperature Monitor</div>
+                    </div>
+                    <div class="temp-display">
+                        <div class="temp-item temp-ok">
+                            <div class="temp-name">Walk-in Fridge</div>
+                            <div class="temp-val">3.2&deg;</div>
+                            <div class="temp-status"><i class="bi bi-check-circle-fill"></i> Normal</div>
+                        </div>
+                        <div class="temp-item temp-warn">
+                            <div class="temp-name">Display Fridge</div>
+                            <div class="temp-val">4.8&deg;</div>
+                            <div class="temp-status"><i class="bi bi-exclamation-triangle-fill"></i> Warning</div>
+                        </div>
+                        <div class="temp-item temp-ok">
+                            <div class="temp-name">Freezer</div>
+                            <div class="temp-val">-19.5&deg;</div>
+                            <div class="temp-status"><i class="bi bi-check-circle-fill"></i> Normal</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" class="how">
+    <div class="sec-inner">
+        <div class="sec-head reveal">
+            <h2 class="sec-title">Up and Running in Minutes</h2>
+            <p class="sec-sub">Four simple steps to a fully digital food safety system.</p>
+        </div>
+        <div class="steps-grid">
+            <div class="step reveal"><div class="step-num">1</div><h5>Sign Up</h5><p>Create your free account in under 60 seconds.</p></div>
+            <div class="step reveal reveal-delay-1"><div class="step-num">2</div><h5>Set Up Your Venue</h5><p>Add your sites, equipment, and team members.</p></div>
+            <div class="step reveal reveal-delay-2"><div class="step-num">3</div><h5>Customize</h5><p>Build tasks and forms that match your workflow.</p></div>
+            <div class="step reveal reveal-delay-3"><div class="step-num">4</div><h5>Go Paperless</h5><p>Start completing digital checklists today.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- INDUSTRIES -->
+<section class="industries">
+    <div class="sec-inner">
+        <div class="sec-head reveal">
+            <h2 class="sec-title">Built for Every Food Business</h2>
+            <p class="sec-sub">From single cafes to multi-site enterprise chains.</p>
+        </div>
+        <div class="chip-wrap reveal">
+            <span class="chip"><i class="bi bi-cup-hot"></i> Cafes</span>
+            <span class="chip"><i class="bi bi-shop"></i> Restaurants</span>
+            <span class="chip"><i class="bi bi-box-seam"></i> Catering</span>
+            <span class="chip"><i class="bi bi-cake2"></i> Bakeries</span>
+            <span class="chip"><i class="bi bi-cup-straw"></i> Bars &amp; Breweries</span>
+            <span class="chip"><i class="bi bi-building"></i> Hotels</span>
+            <span class="chip"><i class="bi bi-book"></i> Schools</span>
+            <span class="chip"><i class="bi bi-emoji-smile"></i> Childcare</span>
+            <span class="chip"><i class="bi bi-heart-pulse"></i> Aged Care</span>
+            <span class="chip"><i class="bi bi-hospital"></i> Hospitals</span>
+            <span class="chip"><i class="bi bi-people"></i> Clubs</span>
+            <span class="chip"><i class="bi bi-cart3"></i> Supermarkets</span>
+            <span class="chip"><i class="bi bi-shop-window"></i> Convenience Stores</span>
+            <span class="chip"><i class="bi bi-truck"></i> Food Trucks</span>
+            <span class="chip"><i class="bi bi-gear"></i> Manufacturing</span>
+        </div>
+    </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="pricing">
+    <div class="sec-inner">
+        <div class="sec-head reveal">
+            <h2 class="sec-title">Simple, Transparent Pricing</h2>
+            <p class="sec-sub">No hidden fees. No contracts. Cancel anytime.</p>
+        </div>
+        <div class="price-grid reveal">
+            <div class="p-card">
+                <h4>Starter</h4>
+                <p class="p-desc">Perfect for single-site businesses</p>
+                <div class="p-price">$79<span>/mo</span></div>
+                <ul class="p-list">
+                    <li><i class="bi bi-check-circle-fill"></i> 1 site</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Up to 5 users</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Task management</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Basic forms</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Temperature logging</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Email support</li>
+                </ul>
+                <a th:href="@{/register}" class="btn-p btn-p-out">Get Started</a>
+            </div>
+            <div class="p-card pop">
+                <span class="pop-badge">Most Popular</span>
+                <h4>Professional</h4>
+                <p class="p-desc">For growing multi-site operations</p>
+                <div class="p-price">$149<span>/mo</span></div>
+                <ul class="p-list">
+                    <li><i class="bi bi-check-circle-fill"></i> Up to 3 sites</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Unlimited users</li>
+                    <li><i class="bi bi-check-circle-fill"></i> All features included</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Temperature monitoring</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Training &amp; quizzes</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Audit-ready reports</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Priority support</li>
+                </ul>
+                <a th:href="@{/register}" class="btn-p btn-p-fill">Get Started</a>
+            </div>
+            <div class="p-card">
+                <h4>Enterprise</h4>
+                <p class="p-desc">For large-scale operations</p>
+                <div class="p-price">Custom</div>
+                <ul class="p-list">
+                    <li><i class="bi bi-check-circle-fill"></i> Unlimited sites</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Dedicated account manager</li>
+                    <li><i class="bi bi-check-circle-fill"></i> Custom integrations</li>
+                    <li><i class="bi bi-check-circle-fill"></i> SLA guarantee</li>
+                    <li><i class="bi bi-check-circle-fill"></i> On-premise option</li>
+                    <li><i class="bi bi-check-circle-fill"></i> 24/7 phone support</li>
+                </ul>
+                <a href="#" class="btn-p btn-p-out">Contact Sales</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" class="testimonials">
+    <div class="sec-inner">
+        <div class="sec-head reveal">
+            <h2 class="sec-title">Loved by Kitchen Teams Everywhere</h2>
+            <p class="sec-sub">See what real food businesses are saying about InControl.</p>
+        </div>
+        <div class="test-grid reveal">
+            <div class="t-card">
+                <div class="t-stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+                <blockquote>"InControl transformed how we handle food safety. We went from stacks of paper to a fully digital system in a week. Audits are now a breeze."</blockquote>
+                <div class="t-name">Sarah Mitchell</div>
+                <div class="t-role">Head Chef, The Riverside Bistro</div>
+            </div>
+            <div class="t-card">
+                <div class="t-stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+                <blockquote>"The temperature monitoring saved us multiple times. We caught a fridge issue at 2am before losing $3,000 in stock. Absolutely worth every penny."</blockquote>
+                <div class="t-name">James Chen</div>
+                <div class="t-role">Operations Manager, Fresh Catering Co</div>
+            </div>
+            <div class="t-card">
+                <div class="t-stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></div>
+                <blockquote>"Our staff actually complete their checklists now. The colour-coded tasks and PIN signing make accountability effortless. Compliance has never been simpler."</blockquote>
+                <div class="t-name">Emma Thompson</div>
+                <div class="t-role">Director, Little Stars Childcare</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+    <div class="sec-inner">
+        <div class="reveal">
+            <h2>Ready to Go Paperless?</h2>
+            <p>Start your free trial today. No credit card required. Set up in under 5 minutes.</p>
+            <a th:href="@{/register}" class="btn-hero btn-hero-fill" style="display:inline-flex"><i class="bi bi-rocket-takeoff"></i> Start Your Free Trial</a>
+            <div class="cta-trust">
+                <span><i class="bi bi-shield-check"></i> 30-day money-back guarantee</span>
+                <span><i class="bi bi-credit-card"></i> No credit card required</span>
+                <span><i class="bi bi-headset"></i> Free onboarding support</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-grid">
+        <div>
+            <div class="f-brand"><i class="bi bi-shield-check"></i> InControl</div>
+            <p class="f-desc">The all-in-one digital food safety management platform for modern kitchens. HACCP compliant and audit-ready.</p>
+        </div>
+        <div><div class="f-heading">Product</div><ul class="f-links"><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#how">How It Works</a></li><li><a href="#">Changelog</a></li></ul></div>
+        <div><div class="f-heading">Company</div><ul class="f-links"><li><a href="#">About</a></li><li><a href="#">Blog</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li></ul></div>
+        <div><div class="f-heading">Legal</div><ul class="f-links"><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Cookies</a></li></ul></div>
+        <div><div class="f-heading">Support</div><ul class="f-links"><li><a href="#">Help Center</a></li><li><a href="#">Docs</a></li><li><a href="#">Status</a></li></ul></div>
+    </div>
+    <div class="f-bottom">&copy; 2026 InControl. All rights reserved.</div>
+</footer>
+
+<script>
+(function(){
+    // Navbar scroll
+    var nav=document.getElementById('mainNav');
+    window.addEventListener('scroll',function(){nav.classList.toggle('scrolled',window.scrollY>40)});
+
+    // Reveal on scroll
+    var obs=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('visible')});
+    },{threshold:0.08,rootMargin:'0px 0px -40px 0px'});
+    document.querySelectorAll('.reveal').forEach(function(el){obs.observe(el)});
+
+    // Animate mockup bars
+    setTimeout(function(){
+        document.querySelectorAll('.mock-bar').forEach(function(b){
+            b.style.height=b.getAttribute('data-h')+'%';
+        });
+    },800);
+})();
+</script>
+</body>
+</html>

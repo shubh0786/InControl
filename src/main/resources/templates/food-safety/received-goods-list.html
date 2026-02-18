@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{fragments/layout}">
+<head>
+    <title>Received Goods</title>
+</head>
+<body>
+    <th:block layout:fragment="page-title">Received Goods</th:block>
+    <main layout:fragment="content">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+            <h2 class="mb-0">Received Goods</h2>
+            <a th:href="@{/food-safety/received-goods/new}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>New Inspection
+            </a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i><span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i><span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Supplier</th>
+                                <th>Product</th>
+                                <th>Delivery Date</th>
+                                <th>Temperature</th>
+                                <th>Packaging</th>
+                                <th>Labels</th>
+                                <th>Condition</th>
+                                <th>Accepted</th>
+                                <th>Recorded By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="inspection : ${inspections}">
+                                <td th:text="${inspection.supplierName}">Supplier</td>
+                                <td th:text="${inspection.productDescription}">Product</td>
+                                <td th:text="${#temporals.format(inspection.deliveryDate, 'dd/MM/yyyy')}">-</td>
+                                <td th:text="${inspection.temperature != null} ? (inspection.temperature + '°C') : '-'">-</td>
+                                <td>
+                                    <i th:if="${inspection.packagingIntact}" class="bi bi-check-circle-fill text-success"></i>
+                                    <i th:unless="${inspection.packagingIntact}" class="bi bi-x-circle-fill text-danger"></i>
+                                </td>
+                                <td>
+                                    <i th:if="${inspection.labelsCorrect}" class="bi bi-check-circle-fill text-success"></i>
+                                    <i th:unless="${inspection.labelsCorrect}" class="bi bi-x-circle-fill text-danger"></i>
+                                </td>
+                                <td>
+                                    <span class="badge" th:classappend="${inspection.overallCondition == 'Excellent' ? 'bg-success' : inspection.overallCondition == 'Good' ? 'bg-info' : inspection.overallCondition == 'Fair' ? 'bg-warning text-dark' : inspection.overallCondition == 'Poor' ? 'bg-danger' : 'bg-secondary'}" th:text="${inspection.overallCondition}">Condition</span>
+                                </td>
+                                <td>
+                                    <span th:if="${inspection.accepted}" class="badge bg-success">Accepted</span>
+                                    <span th:unless="${inspection.accepted}" class="badge bg-danger">Rejected</span>
+                                </td>
+                                <td th:text="${inspection.recordedBy}">-</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(inspections)}">
+                                <td colspan="9" class="text-center text-muted py-4">
+                                    No inspections found. <a th:href="@{/food-safety/received-goods/new}">Record your first inspection</a>.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
