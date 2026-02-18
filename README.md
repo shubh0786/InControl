@@ -2,6 +2,10 @@
 
 A full-featured digital food safety management SaaS platform built with Java 11 + Spring Boot.
 
+## Deploy to Cloud (One Click)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/shubh0786/InControl)
+
 ## Features
 
 - **Task Management** - Daily, weekly, monthly scheduled tasks with reminders and escalations

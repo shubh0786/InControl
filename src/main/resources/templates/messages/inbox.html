@@ -34,7 +34,7 @@
                                     <small class="text-muted" th:text="${message.sender != null} ? (message.sender.firstName + ' ' + message.sender.lastName) : 'System'">Sender</small>
                                 </div>
                             </div>
-                            <small class="text-muted" th:text="${message.sentAt != null} ? ${#temporals.format(message.sentAt, 'dd/MM/yyyy HH:mm')} : '-'">-</small>
+                            <small class="text-muted" th:text="${message.createdAt != null ? #temporals.format(message.createdAt, 'dd/MM/yyyy HH:mm') : '-'}">-</small>
                         </div>
                         <div class="collapse mt-2" th:id="'msg-' + ${message.id}">
                             <div class="p-2 bg-light rounded" th:utext="${message.content}">Message content</div>

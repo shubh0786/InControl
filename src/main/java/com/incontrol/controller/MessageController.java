@@ -59,6 +59,30 @@ public class MessageController {
         User user = userService.getCurrentUser(principal);
         if (user == null) return "redirect:/login";
         addCommonModelAttributes(principal, model);
+        model.addAttribute("broadcast", false);
+        model.addAttribute("message", new Message());
+        Long orgId = user.getOrganization() != null ? user.getOrganization().getId() : null;
+        List<User> users = orgId != null ? userService.findByOrganization(orgId) : List.of();
+        model.addAttribute("users", users);
+        return "messages/compose";
+    }
+
+    @GetMapping("/messages/compose")
+    public String composeAlias(Principal principal, Model model) {
+        return composeForm(principal, model);
+    }
+
+    @GetMapping("/messages/broadcast")
+    public String broadcastForm(Principal principal, Model model, RedirectAttributes redirectAttributes) {
+        User user = userService.getCurrentUser(principal);
+        if (user == null) return "redirect:/login";
+        if (user.getRole() != com.incontrol.model.Role.ADMIN) {
+            redirectAttributes.addFlashAttribute("error", "Only admins can broadcast messages");
+            return "redirect:/messages";
+        }
+        addCommonModelAttributes(principal, model);
+        model.addAttribute("broadcast", true);
+        model.addAttribute("message", new Message());
         return "messages/compose";
     }
 
